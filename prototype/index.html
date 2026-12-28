@@ -1,0 +1,118 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>箭场 · AI Passport</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ebefee;color:#142b30;font:16px Arial,"Microsoft YaHei",sans-serif}main{min-height:100vh;display:flex;align-items:center;justify-content:center;gap:74px;padding:32px 16px;flex-wrap:wrap}aside{width:min(335px,95vw)}small{color:#126a61;letter-spacing:2px;font-weight:bold}h1{font-size:36px;margin:16px 0}p{line-height:1.7;color:#47565b}hr{border:none;border-top:1px solid #bccac8;margin:20px 0}article{padding:18px;border-radius:28px;background:#27333c;box-shadow:0 18px 45px #0c3a4333,inset 0 0 0 2px #44535b;color:white}#display{background:#101820;width:240px;height:320px;color:#f4f7f8;overflow:hidden;position:relative;font-size:16px}header,footer,nav,.line,.row,.balls,.stats{display:flex;align-items:center;justify-content:space-between}header{height:24px;color:#70e4cc;font:bold 12px Arial;padding:0 10px;letter-spacing:1px}footer{position:absolute;bottom:0;width:100%;height:40px;color:#afbfcc;background:#18242f;font-size:13px;justify-content:center}nav{margin-top:16px;gap:10px}button{width:73px;height:42px;border:0;border-radius:10px;font:bold 16px Arial;color:white;background:#425462;cursor:pointer;touch-action:none;user-select:none}button:last-child,.sel{background:#70e4cc;color:#101820}button:active{transform:translateY(2px)}h2{margin:0 10px;line-height:46px;font-size:20px}.row{height:38px;padding:0 10px;margin:3px 10px;border-radius:6px;font-weight:bold}.line{height:32px;padding:0 10px}.big{height:100px;display:grid;place-items:center}.big b{font-size:64px;border-radius:50%;width:96px;line-height:96px;text-align:center}.balls{height:48px;margin:0 10px}.balls b{width:30px;height:30px;border-radius:50%;text-align:center;line-height:30px}.stats{height:76px;text-align:center}.stats div{width:33%;font-size:13px;color:#afbfcc}.stats b{color:white;font-size:22px;display:block;margin-top:5px}.copy{padding:10px;line-height:1.8;font-size:15px}.muted{font-size:13px;color:#536368}#display b{font-family:Arial,sans-serif} @media(max-width:730px){main{gap:28px;align-content:center}article{order:-1}h1{font-size:26px;margin:6px 0}p{margin:5px 0}}
+</style>
+<main><aside><small>AI PASSPORT　 /　 V0.5</small><h1>射箭记分台</h1><p>用 ↑ ↓ 选择，按 Enter 确认。也可按工牌下方的三个按钮。</p><hr><strong>开始一场模拟比赛</strong><p>多人比赛 → 创建比赛 → 混合弓种 → 选择距离 → 选择我的弓种 → 开始比赛。也可加入模拟房间自行选弓。录完 6 箭确认提交，查看排名和半决赛对阵。</p><strong>试一组 56 环</strong><p>个人训练 → 复合弓 50 米 → 36 箭。进入记分页后，按确认三次、下、确认两次、下、确认。</p><p>长按 ↓ 撤销上一箭。长按上键打开菜单或返回。长按确认查看本组。</p><hr><div class="muted">离线交互原型 · 比赛数据为示例<br>训练记录仅在当前页面有效，刷新后清空。</div></aside>
+<article><div id="display" aria-live="polite"></div><nav><button>▲</button><button>▼</button><button>OK</button></nav></article></main>
+<script>
+const screenEl=document.querySelector('#display'),presets=['反曲弓 18 米','反曲弓 30 米','复合弓 18 米','复合弓 30 米','复合弓 50 米'],vals=['M',1,2,3,4,5,6,7,8,9,10,'X'];
+let page='home',i=0,preset=0,ends=[],arrows=[],v=10,historyList=[],fast=true,detail=0,group=0;
+let target=0,perEnd=6;
+function plans(){
+ return presets[preset].includes('18 米') ? [60,30,0] : [72,36,0]
+}
+function finishTraining(){
+ if(arrows.length) ends.push(arrows);
+ if(!ends.length)return go('home');
+ historyList.unshift({name:presets[preset],ends,target,perEnd});
+ detail=0;group=ends.length-1;go('summary')
+}
+const sum=a=>a.reduce((s,x)=>s+Math.min(10,x),0);
+function go(p,n=0){page=p;i=n;draw()}
+function tint(x){return 'background:'+(!x?'#485666':x>=9?'#ffd54c':x>=7?'#b92436':x>=5?'#1560a8':x>=3?'#111':'#f4f7f8')+';color:'+(x>=9||x===1||x===2?'#101820':'white')+(x===3||x===4?';border:1px solid #afbfcc':'')}
+function balls(a,n=perEnd){return '<div class="balls" style="justify-content:space-evenly">'+Array.from({length:n},(_,k)=>a[k]==null?'<b style="background:#273440">–</b>':'<b style="'+tint(a[k])+'">'+vals[a[k]]+'</b>').join('')+'</div>'}
+function stats(a,t){return '<div class="stats">'+[['组分',sum(a)],['累计',sum(t)],['均环',t.length?(sum(t)/t.length).toFixed(2):'–']].map(([l,n])=>'<div>'+l+'<b>'+n+'</b></div>').join('')+'</div>'}
+let playing=false,host=true,standings=[];
+let mixed=false,distance=30,bow=-1,editing=false;
+const bows=['反曲弓','复合弓'];
+function beginMix(d){mixed=true;distance=d;bow=-1;editing=false;go('bow')}
+function playerBow(name){return bows[!mixed||name==='我'?bow:name==='夏禾'?0:1]}
+function startRound(){
+ if(mixed&&(![18,30].includes(distance)||!bows[bow]))return go('bow');
+ playing=true;perEnd=6;target=0;ends=[];arrows=[];v=10;go('score')
+}
+function rankRound(){
+ const entry=(name,a)=>({name,bow:playerBow(name),mixed,distance,total:sum(a),tens:a.filter(x=>x>=10).length,x:a.filter(x=>x===11).length})
+ standings=[entry('我',arrows),entry('林风',[11,10,10,10,9,9]),entry('夏禾',[10,10,9,9,9,8]),entry('陈星',[9,9,9,8,8,8])];
+ // 完全同分时按演示房间预定的抽签顺序。
+ standings.sort((a,b)=>b.total-a.total||b.tens-a.tens||b.x-a.x);
+ playing=false;go('rank')
+}
+function menu(){return {home:['个人训练','多人比赛','历史记录','系统设置'],pick:presets,plan:plans().map(n=>n?n+' 箭 · '+n/(plans()[0]===60?3:6)+' 组 × '+(plans()[0]===60?3:6)+' 箭':'自由练习 · 每组 6 箭'),options:['继续记分','结束并保留已录箭','放弃本次训练'],discard:['取消','确认放弃'],settings:['快速记分　'+(fast?'开启':'关闭'),'返回首页'],history:historyList.map((r,k)=>r.name.replaceAll(' ','')+' · '+r.ends.flat().length+'箭 · '+sum(r.ends.flat())+'环'),match:['创建比赛','加入模拟房间',...(standings.length?['上次排位榜','上次淘汰对阵']:[]),'返回首页'],kind:['混合弓种','单一弓种'],rooms:['混合弓种 · 18 米','混合弓种 · 30 米','复合弓 · 50 米'],dist:['18 米','30 米'],bow:bows,setup:presets,lobby:[host?'开始比赛':'准备并进入排位赛',...(mixed?['更改我的弓种']:[]),'退出房间'],raceMenu:['继续比赛','退出本场'],leave:['取消','确认退出']}[page]}
+function draw(){
+ let m=menu(),s='',tip='↑ ↓ 选择　确认进入　长按 ↑ 返回',label='单机训练',t=ends.flat().concat(arrows);
+ if(m){
+ let title={home:'射箭助手',pick:'选择训练预设',plan:presets[preset],options:'训练菜单',discard:'放弃训练？',settings:'系统设置',history:'本次历史',match:'多人比赛',kind:'选择比赛类型',rooms:'加入模拟房间',dist:'混合弓种 · 距离',bow:'选择我的弓种',setup:'单一弓种',lobby:host?'比赛大厅':'参赛大厅',raceMenu:'比赛菜单',leave:'放弃本场成绩？'}[page];
+ s='<h2>'+title+'</h2>';if(page==='plan')s+='<div class="line">选择训练箭数</div>';if(page==='bow')s+='<div class="copy">混合弓种 · '+distance+' 米<br>统一计分 · 同榜排名</div>';
+ if(page==='lobby'){
+ const tag=n=>n+'·'+playerBow(n).slice(0,2);
+ s+='<div style="padding:0 10px;font-size:14px;line-height:20px">'+(mixed?'混合弓种':bows[bow])+' · '+distance+' 米 · 6 箭<br>我的弓种　'+bows[bow]+'<br>01　'+tag('我')+'　'+tag('林风')+'<br>02　'+tag('夏禾')+'　'+tag('陈星')+'</div>';
+ }
+ if(!m.length)s+='<div class="copy">暂无训练记录<br>长按上键返回首页</div>';
+ let start=Math.max(0,i-4);m.slice(start,start+5).forEach((x,k)=>s+='<div class="row '+(start+k===i?'sel':'')+'">'+x+(start+k===i?'<span>›</span>':'')+'</div>');
+ }else if(page==='score'||page==='review'){
+ let rev=page==='review';s='<div class="line">'+presets[preset]+'<span>第 '+(ends.length+1)+(target?'/'+target/perEnd:'')+' 组</span></div><div class="big">'+(rev?'<h2>核对本组 · '+sum(arrows)+' 环</h2>':'<b style="'+tint(v)+'">'+vals[v]+'</b>')+'</div>'+balls(arrows)+stats(arrows,t);
+ tip='<div style="text-align:center;line-height:18px;white-space:nowrap">'+(rev?(arrows.length===perEnd?(playing?'↑ 菜单　确认提交':(target&&t.length===target?'↑ 菜单　确认完成训练':'↑ 菜单　确认封组')):'↑ 菜单　确认继续录箭'):'↑ ↓ 调值　确认录箭')+'<br><strong style="color:#70e4cc">长按 ↓ 撤销上一箭</strong>　长按 ↑ 菜单</div>';
+ }else if(page==='detail'||page==='summary'){
+ let r=historyList[detail],a=r.ends[group];s='<h2>'+(page==='summary'?'训练总结':'训练明细')+'</h2><div class="line">'+r.name+'<span>'+r.ends.flat().length+(r.target?'/'+r.target:'')+' 箭</span></div><div class="line">第 '+(group+1)+' / '+r.ends.length+' 组<span>'+(r.target?(r.ends.flat().length===r.target?'已完成':'提前结束'):'自由练习')+'</span></div>'+balls(a,r.perEnd)+stats(a,r.ends.flat());tip='↑ ↓ 翻组　确认返回';
+ }else{
+ const names=standings.map(x=>x.name),isMix=standings[0].mixed;const tag=j=>names[j]+(isMix?'·'+standings[j].bow.slice(0,2):'');
+ if(page==='rank'){
+  s='<h2>'+(isMix?'混合排位':'排位榜')+' · '+standings[0].distance+' 米</h2>'+standings.map((r,j)=>'<div class="row '+(r.name==='我'?'sel':'')+'"><span>'+(j+1)+'　'+tag(j)+'</span><b>'+r.total+' 环</b></div>').join('')+'<center style="font-size:12px">同环比 10 含 X、X，再按抽签</center>';
+  tip='确认查看淘汰对阵　长按 ↑ 返回'
+ }else{
+  s='<h2>半决赛对阵</h2><div class="copy" style="font-size:13px">01 靶　'+tag(0)+' 对 '+tag(3)+'<br>02 靶　'+tag(1)+' 对 '+tag(2)+'<br><br>我的靶位　'+([0,3].includes(names.indexOf('我'))?'01':'02')+' 靶<br>胜者进入决赛</div>';tip='确认返回多人比赛'
+ }
+}
+ if(target&&['score','review'].includes(page))label=t.length+' / '+target+' 箭';
+ if(playing||['match','kind','rooms','dist','bow','setup','lobby','rank','bracket'].includes(page))label=playing?'排位赛 · 模拟':'多人比赛 · 模拟';
+ screenEl.innerHTML='<header><span>ARCHERY</span><span>'+label+'</span></header>'+s+'<footer>'+tip+'</footer>'
+}
+function undo(){if(arrows.length)v=arrows.pop();go('score')}
+function act(k,long){
+ let m=menu(),sc=page==='score'||page==='review';
+ if(long){
+ if(k===0){if(page==='plan')return go('pick',preset);if(playing){if(sc)go('raceMenu');else if(page==='leave')go('raceMenu');else go(arrows.length===perEnd?'review':'score');return}
+ if(page==='bow')return editing?go('lobby',1):go(host?'dist':'rooms',distance===18?0:1);
+ if(page==='dist'||page==='setup')return go('kind',page==='setup'?1:0);
+ if(['kind','rooms','lobby'].includes(page))return go('match',host?0:1);
+ if(sc)go('options');else if(page==='options'||page==='discard')go(arrows.length===perEnd?'review':'score');else if(page==='detail')go('history',detail);else if(['rank','bracket'].includes(page))go('match');else go('home');}
+ if(sc&&k===1)undo();
+ if(sc&&k===2&&arrows.length)go('review');return
+ }
+ if(m&&k<2){if(m.length)i=(i+m.length+(k?1:-1))%m.length;draw();return}
+ switch(page){
+ case 'home':go(['pick','match','history','settings'][i]);break;
+ case 'pick':preset=i;go('plan');break;
+ case 'plan':target=plans()[i];perEnd=target&&plans()[0]===60?3:6;ends=[];arrows=[];v=10;go('score');break;
+ case 'score':if(k<2)v=Math.min(11,Math.max(0,v+(k?-1:1)));else{arrows.push(v);if(!fast)v=10;if(arrows.length===perEnd)go('review')}draw();break;
+ case 'review':if(k===1)undo();else if(!k)go(playing?'raceMenu':'options');else if(arrows.length===perEnd){if(playing)return rankRound();ends.push(arrows);arrows=[];v=10;if(target&&ends.length*perEnd===target)return finishTraining();go('score')}else go('score');break;
+ case 'options':if(!i)go(arrows.length===perEnd?'review':'score');else if(i===2)go('discard');else finishTraining();break;
+ case 'discard':go(i?'home':'options');break;
+ case 'settings':if(i)go('home');else{fast=!fast;draw()}break;
+ case 'history':if(historyList.length){detail=i;group=0;go('detail')}else go('home');break;
+ case 'detail':case 'summary':if(k===2)page==='detail'?go('history',detail):go('home');else{group=Math.max(0,Math.min(historyList[detail].ends.length-1,group+(k?1:-1)));draw()}break;
+ case 'match':
+ if(i===0){host=true;go('kind')}
+ else if(i===1){host=false;go('rooms')}
+ else if(i===m.length-1)go('home',1);
+ else go(i===2?'rank':'bracket');break;
+ case 'kind':go(i?'setup':'dist');break;
+ case 'rooms':if(i<2)beginMix(i?30:18);else{mixed=false;preset=4;distance=50;bow=1;go('lobby')}break;
+ case 'dist':beginMix(i?30:18);break;
+ case 'bow':bow=i;preset=presets.indexOf(bows[bow]+' '+distance+' 米');editing=false;go('lobby');break;
+ case 'setup':mixed=false;preset=i;bow=i<2?0:1;distance=Number(presets[i].split(' ')[1]);go('lobby');break;
+ case 'lobby':if(!i)startRound();else if(mixed&&i===1){editing=true;go('bow',bow)}else go('match',host?0:1);break;
+ case 'raceMenu':if(i)go('leave');else go(arrows.length===perEnd?'review':'score');break;
+ case 'leave':if(i){playing=false;arrows=[];go('match')}else go('raceMenu');break;
+ case 'rank':go('bracket');break;
+ default:go('match')
+ }}
+let pressed=-1,timer,fired;
+function down(k){if(pressed!==-1)return;pressed=k;fired=false;timer=setTimeout(()=>{fired=true;act(k,true)},650)}
+function cancel(){clearTimeout(timer);pressed=-1}
+function up(k){if(pressed!==k)return;cancel();if(!fired)act(k,false)}
+for(let type of ['keydown','keyup'])window.addEventListener(type,e=>{let k=['ArrowUp','ArrowDown','Enter'].indexOf(e.key);if(k<0)return;e.preventDefault();if(!e.repeat)(type==='keydown'?down:up)(k)});
+window.onblur=cancel;
+document.querySelectorAll('button').forEach((b,k)=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);down(k)};b.onpointerup=()=>up(k);b.onpointercancel=cancel;b.oncontextmenu=e=>e.preventDefault()});draw()
+</script></html>

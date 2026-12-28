@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.16)
+project(archery_host LANGUAGES CXX)
+enable_testing()
+add_executable(archery_host firmware_codec.cpp ../main/training_codec.cpp
+    ../main/shared/core/training/training.cpp ../main/shared/ui/model/model.cpp)
+target_include_directories(archery_host PRIVATE ../main ../main/shared)
+target_compile_features(archery_host PRIVATE cxx_std_17)
+if(MSVC)
+    target_compile_options(archery_host PRIVATE /utf-8)
+endif()
+add_test(NAME ArcheryTraining COMMAND archery_host)

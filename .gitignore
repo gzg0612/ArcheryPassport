@@ -1,0 +1,14 @@
+build*/
+dist/
+*.bmp
+*.ap1
+*.ap1.tmp
+*.zip
+
+firmware/.agents/
+firmware-validation.lock
+__pycache__/
+*.pyc
+power1.txt
+.env
+.env.*
