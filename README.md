@@ -29,6 +29,16 @@ FoloToy 官方固件基线保留 [MIT 许可证](firmware/LICENSE)。第三方�
 
 第三阶段 Windows 核心测试 **25/25**、模拟器测试 **27/27** 通过。实机仍需验证电量精度、各状态功耗、按键唤醒、页面恢复和断电后的数据完整性。
 
+## Windows 模拟器界面
+
+以下截图来自 Windows 版 LVGL 模拟器。示例选用复合弓 50 米半程训练，6 组共 36 箭，最终成绩为 324 环，平均每箭 9.00 环。成绩和电量均为模拟数据。
+
+| 个人训练 · 选择预设 | 确认训练参数 | 快速记分 |
+| :---: | :---: | :---: |
+| ![选择复合弓 50 米训练预设](docs/screens/windows/preset.png) | ![确认 80 厘米靶面、6 组、每组 6 箭](docs/screens/windows/setup.png) | ![第一组已录入 5 箭，累计 48 环，第 6 箭候选值为 8 环](docs/screens/windows/score.png) |
+| **训练总结** | **历史记录** | **电源管理** |
+| ![完成 36 箭，累计 324 环，平均 9.00 环](docs/screens/windows/summary.png) | ![按日期查看已保存的复合弓 50 米训练记录](docs/screens/windows/history.png) | ![设置自动降亮、息屏、深度休眠和低电提醒](docs/screens/windows/power.png) |
+
 ## 已实现功能
 
 ### 个人训练
