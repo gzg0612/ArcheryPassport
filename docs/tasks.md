@@ -146,3 +146,7 @@ ctest --test-dir build -C Debug --output-on-failure --no-tests=error
 
 ## 第三阶段
 按[电源方案](phase3.md)测试超时、首次唤醒、低电保护、偏好恢复、保存失败和倒置操作，执行 CTest 与官方完整验证，不烧录。
+
+## 自动发布验收
+
+按[发布指南](releases.md)手动运行 Release，检查 Windows CTest、官方静态检查和固件验证、五个附件及 SHA256 校验。只有推送版本标签时才创建 Release。
