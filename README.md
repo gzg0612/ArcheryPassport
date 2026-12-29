@@ -4,6 +4,21 @@
 
 目前可以在 Windows 模拟器上完成个人训练、查看历史并模拟休眠唤醒。ESP32-C3 固件已通过官方构建和归档校验，尚未烧录。多人联网比赛和主机选举尚未实现。
 
+## 下载 v0.3.0-beta.1 测试版
+
+| 下载 | 使用说明 |
+| --- | --- |
+| [Windows x64 模拟器（ZIP）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.1/ArcheryPassport-v0.3.0-beta.1-win64.zip) | 完整解压后双击 `passport_ui.exe`，保留同目录的 `SDL2.dll`。 |
+| [ESP32-C3 工牌合并固件（BIN）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.1/ArcheryPassport-v0.3.0-beta.1-esp32c3-full.bin) | 适用于本项目的 8 MiB Flash 分区方案，合并镜像起始地址为 `0x0`。**尚未实机验收，写入可能清除数据，请先备份。** |
+
+[版本说明](https://github.com/gzg0612/ArcheryPassport/releases/tag/v0.3.0-beta.1) · [完整源码（ZIP）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.1/ArcheryPassport-v0.3.0-beta.1-source.zip) · [SHA-256 校验文件](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.1/SHA256SUMS.txt)
+
+## 开源协议
+
+本项目采用 [GNU 通用公共许可证第 3 版（GPL-3.0）](LICENSE)。你可以按协议使用、修改和分发本项目。分发时请保留版权和许可声明。分发修改版时，应标明修改并按 GPL-3.0 授权。分发可执行程序或固件时，应按协议要求向接收者提供对应的完整源码。
+
+FoloToy 官方固件基线保留 [MIT 许可证](firmware/LICENSE)。第三方组件和字体保留各自的许可及版权声明，详见 [LVGL](third_party/LVGL.txt)、[SDL2](third_party/SDL.txt) 和 [字体许可](ui/fonts/OFL.txt)。
+
 ## 开发进度
 
 | 阶段 | 已完成的工作 | 验证结果 |
@@ -39,7 +54,7 @@
 
 ## 快速体验 Windows 模拟器
 
-按 [Windows 构建说明](docs/windows.md) 编译，启动 `passport_ui.exe`，保持 `SDL2.dll` 与程序同目录。进入「个人训练」，选择弓种、距离和轮次，在参数页确认开始。
+使用上方预编译包，或按 [Windows 构建说明](docs/windows.md) 从源码编译。启动模拟器后进入「个人训练」，选择弓种、距离和轮次，在参数页确认开始。
 
 | 操作 | 功能 |
 | --- | --- |
