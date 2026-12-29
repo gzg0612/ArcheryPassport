@@ -117,7 +117,56 @@ void View::draw(const Model &m) {
   const auto &power = m.power;
   string battery = power.soc < 0 ? "--" : (power.charging ? "+" : "") + number(power.soc) + "%";
   text(179, 12, 49, battery, &ap13, power.low() ? warn : mint, right);
-  if (p == Score || p == Review) {
+  if (p == Calculator) {
+    const auto &x = m.tool;
+    const bool foc = x.isFoc(), editing = x.digit >= 0;
+    const int i = m.index();
+    const char *titles[] = {"AMO 拉距", "臂展估算拉距", "箭支 FOC"};
+    const char *categories[] = {"铝靶箭", "A/C/C 靶箭", "A/C/E 靶箭", "猎箭"};
+    static_assert(std::size(categories) == std::size(tools::references));
+    text(10, 46, 220, titles[x.mode], &ap20);
+    for (int row = 0; row < (foc ? 3 : 1); ++row) {
+      int y = 86 + 38 * row, color = row == i ? bg : fg;
+      box(10, y - 17, 220, 34, row == i ? mint : panel, 6);
+      text(18, y, 70, row == 2 ? "参考" : row ? "平衡点" :
+           foc ? "箭长" : x.mode ? "臂展" : "支点距", &ap16, color);
+      if (row == 2) {
+        text(90, y, 130, categories[x.reference], &ap16, color, right);
+        continue;
+      }
+      bool active = editing && row == i;
+      string digits = number(10000 + (active ? x.draft : x.mm[x.mode + row]));
+      for (int j = 0; j < 4; ++j) {
+        bool marked = active && j == x.digit;
+        int left = 103 + 19 * j;
+        if (marked) box(left, y - 14, 18, 28, bg, 4);
+        text(left, y, 18, digits.substr(j + 1, 1), &ap20, marked ? mint : color, center);
+      }
+      text(187, y, 36, "mm", &ap16, color);
+    }
+    const char *hints[] = {"尾槽底至箭杆末端，不含箭头", "尾槽底至整箭平衡点", "确认切换参考箭种"};
+    text(10, foc ? 195 : 132, 220, foc ? hints[i] : x.mode ?
+         "双臂平伸，两手中指尖间距" : "满弓时尾槽底至握把支点", &ap13, muted, center);
+    auto value = x.result();
+    box(10, foc ? 212 : 164, 220, 60, panel, 7);
+    if (editing || !value) {
+      text(10, foc ? 242 : 194, 220, editing ? "调整中" : "请检查长度",
+           &ap16, editing ? muted : warn, center);
+    } else if (foc) {
+      auto range = tools::references[x.reference];
+      int status = range.compare(*value);
+      text(16, 242, 108, decimal(*value) + "%", &ap20, status ? warn : mint, center);
+      text(125, 229, 99, number(range.low) + "-" + number(range.high) + "%", &ap13, muted, center);
+      text(125, 253, 99, status < 0 ? "偏低" : status > 0 ? "偏高" : "范围内",
+           &ap16, status ? warn : mint, center);
+    } else {
+      text(10, 194, 220, (x.mode ? "估算 " : "") + decimal(*value) + " in", &ap20, mint, center);
+      text(10, 249, 220, x.mode ? "臂展 / 2.5 / 25.4" : "支点距 / 25.4 + 1.75", &ap13, muted, center);
+    }
+    tip = editing ? (x.digit == 3 ? "↑ ↓ 调值    确认完成" : "↑ ↓ 调值    确认下一位")
+                  : foc ? "↑ ↓ 选择    确认修改" : "确认修改";
+    sub = editing ? "长按 ↑ 取消" : "长按 ↑ 返回";
+  } else if (p == Score || p == Review) {
     auto &b = a.plan;
     text(10, 40, 115, bow(b));
     text(124, 40, 106,

@@ -1,5 +1,5 @@
 #include "platform/host/store.h"
-#include "ui/model/model.h"
+#include "ui/model/resume.h"
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
@@ -319,6 +319,8 @@ void run(string name) {
       };
       Key up = flipped ? Down : Up, down = flipped ? Up : Down;
       press(up, 50);
+      CHECK(ui.index() == 4);
+      press(up, 50);
       CHECK(ui.index() == 3);
       press(Ok, 50);
       CHECK(ui.page() == Settings);
@@ -326,6 +328,7 @@ void run(string name) {
       CHECK(ui.page() == Settings);
       press(up, 700);
       CHECK(ui.page() == Home && ui.index() == 3);
+      press(down, 50);
       press(down, 50);
       press(Ok, 50);
       press(Ok, 50);
@@ -352,7 +355,7 @@ void run(string name) {
       CHECK(reboot.finish(false, true));
     }
     CHECK(t.orientation(false));
-    send({Up, Ok, Down, Down, Down});
+    send({Up, Up, Ok, Down, Down, Down});
     mem.full = true;
     m.physicalInput(Ok);
     CHECK(!t.data().inverted && !m.warning.empty());
@@ -393,7 +396,7 @@ void run(string name) {
       CHECK(legacy.healthy);
       Model ui(legacy, c);
       ui.physicalInput(Down);
-      CHECK(ui.index() == 3);
+      CHECK(ui.index() == 4);
     }
     {
       std::ofstream(path, std::ios::binary)
@@ -403,14 +406,46 @@ void run(string name) {
       CHECK(legacy.healthy);
       Model ui(legacy, c);
       ui.physicalInput(Up);
-      CHECK(ui.index() == 3);
+      CHECK(ui.index() == 4);
     }
     fs::remove(path);
+  } else if (name == "ArcheryTools") {
+    CHECK(!tools::amo(0) && !tools::estimate(10000));
+    CHECK(decimal(*tools::amo(667)) == "28.01");
+    CHECK(decimal(*tools::estimate(1778)) == "28.00");
+    CHECK(!tools::foc(0,1) && !tools::foc(750,750) && !tools::foc(750,0));
+    CHECK(!tools::foc(750,751) && tools::foc(750,300) == -10);
+    for (auto r : tools::references) {
+      CHECK(r.compare(*tools::foc(100,50+r.low)) == 0);
+      CHECK(r.compare(*tools::foc(100,50+r.high)) == 0);
+      CHECK(r.compare(r.low-0.001) < 0 && r.compare(r.high+0.001) > 0);
+    }
+    send({Up,Ok,Ok});
+    CHECK(m.page()==Calculator && decimal(*m.tool.result())=="28.01");
+    send({Ok,Up,Back});
+    CHECK(m.tool.mm[0]==667 && m.tool.digit==-1);
+    send({Back,Down,Ok});
+    CHECK(m.tool.result()==28);
+    send({Back,Down,Ok,Up,Ok,Ok,Ok});
+    CHECK(m.tool.reference==3 && m.tool.result()==12);
+    send({Down,Down,Ok,Ok,Ok,Ok,Down});
+    CHECK(m.tool.draft==464 && m.tool.digit==3);
+    ResumeState state{};
+    CHECK(state.suspend(m));
+    Model restored(t,c);
+    state.restore(restored);
+    restored.input(Ok);
+    CHECK(restored.tool.mm[3]==464 && restored.tool.digit==-1);
+    CHECK(t.orientation(true));
+    restored.physicalInput(Undo);
+    CHECK(restored.page()==Tools && restored.index()==2);
+    restored.physicalInput(Undo);
+    CHECK(restored.page()==Home && restored.index()==4 && t.history().empty());
   } else if (name == "PowerSettings") {
     auto path=std::filesystem::path("test-power-v1.txt");
     PowerFile prefs(path);
     m.attach(prefs);
-    send({Up,Ok,Up,Up,Ok});
+    send({Up,Up,Ok,Up,Up,Ok});
     CHECK(m.page()==PowerMenu);
     send({Ok,Down,Ok,Down,Ok,Down,Ok});
     Model other(t,c);
@@ -422,7 +457,7 @@ void run(string name) {
     CHECK(other.power.config.code()==PowerConfig{}.code());
     std::filesystem::remove(path);
   } else if (name == "Preferences") {
-    send({Up, Ok, Down, Ok, Ok, Down, Ok, Preview, Down, Ok});
+    send({Up, Up, Ok, Down, Ok, Ok, Down, Ok, Preview, Down, Ok});
     Training reboot(mem, c);
     CHECK(reboot.data().nickname == "AB" && reboot.data().brightness == 30);
     CHECK(!t.preferences("", 100) && !t.preferences("TOO-LONG-123456789", 40));

@@ -1,17 +1,25 @@
 # FoloToy AI Passport 射箭训练及竞赛系统
 
-**当前进度：第三阶段「电源管理」已完成开发和离线验证，下一步是工牌实机验收。**
+**第三阶段「电源管理」已完成开发和离线验证。v0.3.0-beta.3 新增[射箭工具](#射箭工具)，支持 AMO 拉距、臂展估算和箭支 FOC 计算。**
 
-目前可以在 Windows 模拟器上完成个人训练、查看历史并模拟休眠唤醒。ESP32-C3 固件已通过官方构建和归档校验，尚未烧录。多人联网比赛和主机选举尚未实现。
+Windows 模拟器支持个人训练、历史记录和休眠唤醒模拟。ESP32-C3 固件已通过官方构建和归档校验，尚未烧录或实机验收。多人联网比赛和主机选举尚未实现。
 
-## 下载 v0.3.0-beta.2 测试版
+## 下载 v0.3.0-beta.3 测试版
+
+> 解压并启动模拟器后，在首页按 ↑ 再按 Enter 进入[射箭工具](#射箭工具)。也可下载源码，打开[交互原型](prototype/index.html) 体验操作。
 
 | 下载 | 使用说明 |
 | --- | --- |
-| [Windows x64 模拟器（ZIP）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.2/ArcheryPassport-v0.3.0-beta.2-win64.zip) | 完整解压后双击 `passport_ui.exe`，保留同目录的 `SDL2.dll`。 |
-| [ESP32-C3 工牌合并固件（BIN）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.2/ArcheryPassport-v0.3.0-beta.2-esp32c3-full.bin) | 适用于本项目的 8 MiB Flash 分区方案，合并镜像起始地址为 `0x0`。**尚未实机验收，写入可能清除数据，请先备份。** [查看烧录步骤](#esp32-c3-固件烧录) |
+| [Windows x64 模拟器（ZIP）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.3/ArcheryPassport-v0.3.0-beta.3-win64.zip) | 完整解压后双击 `passport_ui.exe`，保留同目录的 `SDL2.dll`。 |
+| [ESP32-C3 工牌合并固件（BIN）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.3/ArcheryPassport-v0.3.0-beta.3-esp32c3-full.bin) | 适用于本项目的 8 MiB Flash 分区方案，合并镜像起始地址为 `0x0`。**尚未实机验收，写入可能清除数据，请先备份。** [查看烧录步骤](#esp32-c3-固件烧录) |
 
-[版本说明](https://github.com/gzg0612/ArcheryPassport/releases/tag/v0.3.0-beta.2) · [完整源码（ZIP）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.2/ArcheryPassport-v0.3.0-beta.2-source.zip) · [SHA-256 校验文件](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.2/SHA256SUMS.txt)
+[版本说明](https://github.com/gzg0612/ArcheryPassport/releases/tag/v0.3.0-beta.3) · [完整源码（ZIP）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.3/ArcheryPassport-v0.3.0-beta.3-source.zip) · [SHA-256 校验文件](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.3/SHA256SUMS.txt)
+
+### v0.3.0-beta.3 更新说明
+
+- 首页新增「射箭工具」，可计算 AMO 拉距、按臂展估算拉距，或根据箭长和平衡点计算箭支 FOC。
+- 仅 FOC 显示参考范围。选中「参考」行并按确认，可切换铝靶箭、A/C/C 靶箭、A/C/E 靶箭和猎箭。
+- 更新交互原型、Windows 模拟器和 ESP32-C3 共用界面，支持逐位编辑、长按取消、倒置操作及休眠恢复。
 
 ### v0.3.0-beta.2 更新说明
 
@@ -34,8 +42,53 @@ FoloToy 官方固件基线保留 [MIT 许可证](firmware/LICENSE)。第三方�
 | 第一阶段 · 个人训练 | C++17 计分库、Windows x64 模拟器、LVGL 界面、训练记录与统计 | [桌面测试通过](docs/results.md) |
 | 第二阶段 · 工牌固件 | 接入官方 BSP、ESP-IDF 5.5.3、实体按键、屏幕和 NVS 存储，复用桌面训练逻辑 | [固件构建与归档校验通过](docs/phase2-results.md) |
 | **第三阶段 · 电源管理** | 电量显示、自动降亮、息屏、深睡、唤醒恢复和 Windows 电源模拟 | [官方完整验证通过，待实机验收](docs/phase3-results.md) |
+| v0.3.0-beta.3 · 射箭工具 | Windows 和工牌共用计算逻辑与 LVGL 界面，支持逐位输入和休眠恢复 | Windows CTest **28/28** 通过，ESP-IDF 5.5.3 构建、合并镜像与归档校验通过 |
 
-第三阶段 Windows 核心测试 **25/25**、模拟器测试 **27/27** 通过。实机仍需验证电量精度、各状态功耗、按键唤醒、页面恢复和断电后的数据完整性。
+实机仍需验证电量精度、各状态功耗、按键唤醒、页面恢复和断电后的数据完整性。
+
+## 射箭工具
+
+在首页选择第 5 项「射箭工具」。从首页默认位置按一次 ↑，再按 Enter 即可进入。
+
+| AMO 拉距 | 臂展估算拉距 | 箭支 FOC |
+| --- | --- | --- |
+| ![支点距 667 毫米](docs/screens/windows/amo.png) | ![臂展 1778 毫米](docs/screens/windows/span.png) | ![猎箭 FOC 12%](docs/screens/windows/foc.png) |
+
+### 输入测量值
+
+1. 用 ↑ ↓ 选择工具，按 Enter 进入。首次显示的是示例值，请换成自己的测量值。
+2. 选中要修改的字段，按 Enter 开始逐位编辑。输入单位为毫米，不足四位时在前面补零，例如 750 mm 输入 `0750`。
+3. 用 ↑ ↓ 调整高亮数字，按 Enter 移到下一位。确认最后一位后显示结果。
+4. 编辑时长按逻辑 ↑ 取消修改，其他时候长按逻辑 ↑ 返回上一级。屏幕颠倒时，物理上下键互换。
+
+### AMO 拉距与臂展估算
+
+| 工具 | 测量方法 | 计算示例 |
+| --- | --- | --- |
+| AMO 拉距 | 满弓时，沿箭轴量取箭尾槽底到握把支点垂线的距离。支点位于握把最深处 | 667 ÷ 25.4 + 1.75 ≈ **28.01 英寸** |
+| 臂展估算拉距 | 双臂向两侧平伸，量取两手中指指尖之间的距离 | 1778 ÷ 2.5 ÷ 25.4 = **28.00 英寸** |
+
+臂展只能粗估拉距。两种拉距工具均以英寸（in）显示结果，不标注参考范围。
+
+### 箭支 FOC
+
+FOC 表示整箭平衡点相对箭长中点向前偏移的距离占箭长的百分比。两项测量都从**箭尾槽底**开始。
+
+- **箭长 L** 量到箭杆末端，不计箭头长度。
+- **平衡点 A** 量到装好箭头、箭羽等全部配件后的整箭平衡点。若提示「请检查长度」，请确认两个数均大于零且 A 小于 L。
+
+例如，箭长为 750 mm，平衡点为 465 mm，FOC 为 `(465 − 750 ÷ 2) ÷ 750 × 100% = 12.00%`。
+
+选中「参考」行，按 Enter 循环切换箭种。切换时 FOC 数值保持不变，参考范围和判断随箭种变化。
+
+| 箭种 | FOC 参考范围 | 12.00% 的判断 |
+| --- | ---: | --- |
+| 铝靶箭 | 7%–9% | 偏高 |
+| A/C/C 靶箭 | 9%–11% | 偏高 |
+| A/C/E 靶箭 | 11%–16% | 范围内 |
+| 猎箭 | 10%–15% | 范围内 |
+
+参考范围取自 [Easton 调弓指南第 32 页](https://eastonarchery.com/wp-content/uploads/2019/08/TuningGuideEaston.pdf#page=32)，上下限均计入范围。请按箭支类型选择，其他箭型可只看计算值。详见[测量方法与来源](docs/architecture.md#射箭工具)。
 
 ## Windows 模拟器界面
 
@@ -72,7 +125,7 @@ FoloToy 官方固件基线保留 [MIT 许可证](firmware/LICENSE)。第三方�
 
 ## 快速体验 Windows 模拟器
 
-[下载 Windows x64 模拟器（ZIP）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.2/ArcheryPassport-v0.3.0-beta.2-win64.zip)，解压后双击 `passport_ui.exe`，或按 [Windows 构建说明](docs/windows.md) 从源码编译。启动模拟器后进入「个人训练」，选择弓种、距离和轮次，在参数页确认开始。
+[下载 Windows x64 模拟器（ZIP）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.3/ArcheryPassport-v0.3.0-beta.3-win64.zip)，解压后双击 `passport_ui.exe`，或按 [Windows 构建说明](docs/windows.md) 从源码编译。启动模拟器后进入「个人训练」，选择弓种、距离和轮次，在参数页确认开始。
 
 | 操作 | 功能 |
 | --- | --- |
@@ -88,7 +141,7 @@ FoloToy 官方固件基线保留 [MIT 许可证](firmware/LICENSE)。第三方�
 
 ## ESP32-C3 固件烧录
 
-以下步骤适用于 **FoloToy AI Passport（ESP32-C3，8 MiB Flash）** 和本项目 `v0.3.0-beta.2` 合并镜像。推荐使用下方的网页刷机方法，无需安装 Python 或编译固件。两种方法任选一种即可。该版本已通过构建与镜像校验，尚未实机验收。
+以下步骤适用于 **FoloToy AI Passport（ESP32-C3，8 MiB Flash）** 和本项目 `v0.3.0-beta.3` 合并镜像。推荐使用下方的网页刷机方法，无需安装 Python 或编译固件。两种方法任选一种即可。该版本已通过构建与镜像校验，尚未实机验收。
 
 > [!WARNING]
 > **仅在允许覆盖原固件及设备数据时继续。** 合并镜像从 `0x0` 写入，覆盖 NVS 和 PHY 数据区。请先另行保存训练历史、草稿和设置。设备不会自动保留旧固件用于回滚。
@@ -101,7 +154,7 @@ FoloToy 官方固件基线保留 [MIT 许可证](firmware/LICENSE)。第三方�
 
 #### 第一步 · 下载固件，打开刷机网页
 
-[下载 ESP32-C3 合并固件](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.2/ArcheryPassport-v0.3.0-beta.2-esp32c3-full.bin)，将文件保存到电脑。文件名为 `ArcheryPassport-v0.3.0-beta.2-esp32c3-full.bin`，大小为 869,856 字节。**无需解压，不要选 Windows 模拟器或源码 ZIP 包。**
+[下载 ESP32-C3 合并固件](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.3/ArcheryPassport-v0.3.0-beta.3-esp32c3-full.bin)，将文件保存到电脑。文件名为 `ArcheryPassport-v0.3.0-beta.3-esp32c3-full.bin`。**无需解压，不要选 Windows 模拟器或源码 ZIP 包。**
 
 用 USB-C 数据线连接工牌与电脑。在电脑浏览器打开 [FoloToy 官方 Web 刷机工具](https://tool.folotoy.cn/)，点击蓝色的 **「开始刷机」**，进入下方的操作区。这一步还不会写入固件。
 
@@ -141,7 +194,7 @@ FoloToy 官方固件基线保留 [MIT 许可证](firmware/LICENSE)。第三方�
 
 工牌自动重启后，应显示「射箭助手」。下图为 Windows 模拟器的首页参考，实际昵称和电量可能不同。
 
-![模拟器首页参考，显示个人训练、多人比赛、历史记录和系统设置](docs/screens/home.png)
+![模拟器首页参考，显示个人训练、多人比赛、历史记录、系统设置和射箭工具](docs/screens/home.png)
 
 接下来请进行[烧录后检查](#烧录后检查)。**网页烧录成功后，无需再执行方法二。** 如果浏览器提示不支持连接，请先使用电脑上的最新版 Chrome 或 Edge 打开工具网址。
 
@@ -149,11 +202,14 @@ FoloToy 官方固件基线保留 [MIT 许可证](firmware/LICENSE)。第三方�
 
 #### 1. 下载并校验合并镜像
 
-从 [测试版发布页](https://github.com/gzg0612/ArcheryPassport/releases/tag/v0.3.0-beta.2) 下载以 `-esp32c3-full.bin` 结尾的文件。在下载目录打开 PowerShell，以下步骤使用同一窗口。若文件或哈希校验失败，请停止并重新下载。
+从 [测试版发布页](https://github.com/gzg0612/ArcheryPassport/releases/tag/v0.3.0-beta.3) 下载以 `-esp32c3-full.bin` 结尾的文件和同一版本的 `SHA256SUMS.txt`，放入同一个目录。在下载目录打开 PowerShell，以下步骤使用同一窗口。若文件或哈希校验失败，请停止并重新下载。
 
 ```powershell
-$bin = (Resolve-Path '.\ArcheryPassport-v0.3.0-beta.2-esp32c3-full.bin' -ErrorAction Stop).Path
-$expected = '50980404935bddbec1e5735e3f00e51469e155b72d19c11f4287c2f7f102bffa'
+$bin = (Resolve-Path '.\ArcheryPassport-v0.3.0-beta.3-esp32c3-full.bin' -ErrorAction Stop).Path
+$pattern = '^([0-9a-fA-F]{64})\s+' + [regex]::Escape((Split-Path -Leaf $bin)) + '$'
+$entries = @(Select-String -LiteralPath '.\SHA256SUMS.txt' -Pattern $pattern -ErrorAction Stop)
+if ($entries.Count -ne 1) { throw '请检查校验文件与固件版本是否一致' }
+$expected = $entries[0].Matches[0].Groups[1].Value
 if ((Get-FileHash -LiteralPath $bin -Algorithm SHA256).Hash -ne $expected) {
     throw '固件校验失败，请勿烧录'
 }

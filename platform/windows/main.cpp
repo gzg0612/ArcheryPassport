@@ -139,7 +139,15 @@ int smokeTest(Display &display, View &view, Model &m) {
     for (int x = 0; x < 240; ++x)
       if (pixel(x, y) != reference[y * 240 + x])
         return 33;
-  send({Up, Ok, Down, Down, Down});
+  send({Up, Ok, Ok});
+  if (m.page() != Calculator || !shot("amo")) return 50;
+  send({Back, Down, Ok});
+  if (!shot("span")) return 51;
+  send({Back, Down, Ok, Up, Ok, Ok, Ok});
+  if (!shot("foc")) return 52;
+  send({Down, Ok});
+  if (!shot("digits")) return 53;
+  send({Back, Back, Back, Up, Ok, Down, Down, Down});
   if (!shot("direction"))
     return 28;
   send({Ok});
@@ -149,18 +157,18 @@ int smokeTest(Display &display, View &view, Model &m) {
   send({Undo});
   if (m.page() != Home || m.index() != 3 || !shot("controls"))
     return 30;
-  send({Ok, Up, Up, Up, Ok, Back, Down});
+  send({Ok, Up, Up, Up, Ok, Back, Down, Down});
   if (display.inverted || m.page() != Home || m.index() != 0)
     return 31;
   m.warning = "保存失败，请检查空间后重试";
   if (!shot("error"))
     return 22;
   m.warning.clear();
-  send({Up, Ok, Down, Ok});
+  send({Up, Up, Ok, Down, Ok});
   m.nick = "WWWWWWWWWWWW";
   if (!shot("nickname"))
     return 23;
-  send({Back, Back, Down});
+  send({Back, Back, Down, Down});
   for (int n : {1, 2, 3}) {
     display.scale(n);
     int w, h;

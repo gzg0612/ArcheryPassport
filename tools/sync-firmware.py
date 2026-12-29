@@ -10,7 +10,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--write", action="store_true", help="Refresh the generated firmware copy")
 args = parser.parse_args()
 bad = []
-for pattern in ("ports/*.h", "core/scoring/*.h", "core/training/*.h", "core/training/*.cpp",
+for pattern in ("ports/*.h", "core/tools/*.h", "core/scoring/*.h", "core/training/*.h", "core/training/*.cpp",
                 "ui/model/*.h", "ui/model/*.cpp", "ui/pages/*.cpp", "ui/pages/*.h",
                 "ui/widgets/*.h", "ui/fonts/ap*.c", "ui/fonts/OFL.txt"):
     sources = list(root.glob(pattern))

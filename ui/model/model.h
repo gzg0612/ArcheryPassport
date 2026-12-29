@@ -1,5 +1,6 @@
 #pragma once
 #include "power.h"
+#include "core/tools/archery.h"
 #include "core/training/training.h"
 namespace archery {
 enum Key { Up, Down, Ok, Back, Undo, Preview, None };
@@ -63,7 +64,9 @@ enum Page {
   Filter,
   Totals,
   PowerMenu,
-  Nickname
+  Nickname,
+  Tools,
+  Calculator
 };
 struct Frame {
   Page page;
@@ -81,7 +84,17 @@ string dateText(int);
 string decimal(double);
 string average(Stats);
 string label(int);
+struct ToolState {
+  int mm[4] = {667, 1778, 750, 465};
+  int mode = 0, reference = 0, digit = -1, draft = 0;
+  bool isFoc() const { return mode == 2; }
+  std::optional<double> result() const {
+    if (isFoc()) return tools::foc(mm[2], mm[3]);
+    return mode ? tools::estimate(mm[1]) : tools::amo(mm[0]);
+  }
+};
 struct Model {
+  ToolState tool;
   Power power;
   PowerStore *prefs = nullptr;
   void attach(PowerStore &store) {

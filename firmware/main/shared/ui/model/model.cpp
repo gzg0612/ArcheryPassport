@@ -65,7 +65,9 @@ Menu Model::menu() const {
   case Home:
     return {
         "射箭助手",
-        {a.id ? "继续训练" : "个人训练", "多人比赛", "历史记录", "系统设置"}};
+        {a.id ? "继续训练" : "个人训练", "多人比赛", "历史记录", "系统设置", "射箭工具"}};
+  case Tools:
+    return {"射箭工具", {"AMO 拉距", "臂展估算拉距", "箭支 FOC"}};
   case Pick: {
     Menu m{"选择训练预设", {}};
     for (int i = 0; i < presetCount; i++)
@@ -274,6 +276,32 @@ void Model::input(Key k) {
       candidate = std::clamp(candidate + step, 0, a.plan.x ? 11 : 10);
     return;
   }
+  if (p == Calculator) {
+    auto &x = tool;
+    if (k == Back) {
+      if (x.digit >= 0) x.digit = -1;
+      else pop();
+    } else if (k == Ok) {
+      if (i == 2) {
+        x.reference = (x.reference + 1) % std::size(tools::references);
+      } else if (x.digit < 0) {
+        x.draft = x.mm[x.mode + i];
+        x.digit = 0;
+      } else if (++x.digit == 4) {
+        x.mm[x.mode + i] = x.draft;
+        x.digit = -1;
+      }
+    } else if (k == Up || k == Down) {
+      if (x.digit >= 0) {
+        constexpr int places[] = {1000, 100, 10, 1};
+        int place = places[x.digit], old = x.draft / place % 10;
+        x.draft += ((old + step + 10) % 10 - old) * place;
+      } else if (x.isFoc()) {
+        stack.back().index = (i + 3 - step) % 3;
+      }
+    }
+    return;
+  }
   if (k == Back) {
     if (p == Trend) {
       id = selected;
@@ -439,7 +467,11 @@ void Model::input(Key k) {
       filtered = false;
       push(History);
     } else
-      push(i == 1 ? Offline : Settings);
+      push(i == 1 ? Offline : i == 3 ? Settings : Tools);
+    break;
+  case Tools:
+    tool.mode = i;
+    push(Calculator);
     break;
   case Pick:
     date = clock.today();

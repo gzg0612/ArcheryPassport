@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#ebefee;color:#142b30;font:16px Arial,"Microsoft YaHei",sans-serif}main{min-height:100vh;display:flex;align-items:center;justify-content:center;gap:74px;padding:32px 16px;flex-wrap:wrap}aside{width:min(335px,95vw)}small{color:#126a61;letter-spacing:2px;font-weight:bold}h1{font-size:36px;margin:16px 0}p{line-height:1.7;color:#47565b}hr{border:none;border-top:1px solid #bccac8;margin:20px 0}article{padding:18px;border-radius:28px;background:#27333c;box-shadow:0 18px 45px #0c3a4333,inset 0 0 0 2px #44535b;color:white}#display{background:#101820;width:240px;height:320px;color:#f4f7f8;overflow:hidden;position:relative;font-size:16px}header,footer,nav,.line,.row,.balls,.stats{display:flex;align-items:center;justify-content:space-between}header{height:24px;color:#70e4cc;font:bold 12px Arial;padding:0 10px;letter-spacing:1px}footer{position:absolute;bottom:0;width:100%;height:40px;color:#afbfcc;background:#18242f;font-size:13px;justify-content:center}nav{margin-top:16px;gap:10px}button{width:73px;height:42px;border:0;border-radius:10px;font:bold 16px Arial;color:white;background:#425462;cursor:pointer;touch-action:none;user-select:none}button:last-child,.sel{background:#70e4cc;color:#101820}button:active{transform:translateY(2px)}h2{margin:0 10px;line-height:46px;font-size:20px}.row{height:38px;padding:0 10px;margin:3px 10px;border-radius:6px;font-weight:bold}.line{height:32px;padding:0 10px}.big{height:100px;display:grid;place-items:center}.big b{font-size:64px;border-radius:50%;width:96px;line-height:96px;text-align:center}.balls{height:48px;margin:0 10px}.balls b{width:30px;height:30px;border-radius:50%;text-align:center;line-height:30px}.stats{height:76px;text-align:center}.stats div{width:33%;font-size:13px;color:#afbfcc}.stats b{color:white;font-size:22px;display:block;margin-top:5px}.copy{padding:10px;line-height:1.8;font-size:15px}.muted{font-size:13px;color:#536368}#display b{font-family:Arial,sans-serif} @media(max-width:730px){main{gap:28px;align-content:center}article{order:-1}h1{font-size:26px;margin:6px 0}p{margin:5px 0}}
 </style>
-<main><aside><small>AI PASSPORT　 /　 V0.5</small><h1>射箭记分台</h1><p>用 ↑ ↓ 选择，按 Enter 确认。也可按工牌下方的三个按钮。</p><hr><strong>开始一场模拟比赛</strong><p>多人比赛 → 创建比赛 → 混合弓种 → 选择距离 → 选择我的弓种 → 开始比赛。也可加入模拟房间自行选弓。录完 6 箭确认提交，查看排名和半决赛对阵。</p><strong>试一组 56 环</strong><p>个人训练 → 复合弓 50 米 → 36 箭。进入记分页后，按确认三次、下、确认两次、下、确认。</p><p>长按 ↓ 撤销上一箭。长按上键打开菜单或返回。长按确认查看本组。</p><hr><div class="muted">离线交互原型 · 比赛数据为示例<br>训练记录仅在当前页面有效，刷新后清空。</div></aside>
+<main><aside><small>AI PASSPORT　 /　 V0.5</small><h1>射箭记分台</h1><p>用 ↑ ↓ 选择，按 Enter 确认。也可按工牌下方的三个按钮。</p><hr><strong>试用射箭工具</strong><p>首页 → 射箭工具。输入毫米数，确认逐位切换。试试箭长 0750、平衡点 0465，FOC 为 12%。</p><strong>开始一场模拟比赛</strong><p>多人比赛 → 创建比赛 → 混合弓种 → 选择距离 → 选择我的弓种 → 开始比赛。也可加入模拟房间自行选弓。录完 6 箭确认提交，查看排名和半决赛对阵。</p><strong>试一组 56 环</strong><p>个人训练 → 复合弓 50 米 → 36 箭。进入记分页后，按确认三次、下、确认两次、下、确认。</p><p>长按 ↓ 撤销上一箭。长按上键打开菜单或返回。长按确认查看本组。</p><hr><div class="muted">离线交互原型 · 比赛数据为示例<br>训练记录仅在当前页面有效，刷新后清空。</div></aside>
 <article><div id="display" aria-live="polite"></div><nav><button>▲</button><button>▼</button><button>OK</button></nav></article></main>
 <script>
 const screenEl=document.querySelector('#display'),presets=['反曲弓 18 米','反曲弓 30 米','复合弓 18 米','复合弓 30 米','复合弓 50 米'],vals=['M',1,2,3,4,5,6,7,8,9,10,'X'];
@@ -38,11 +38,45 @@ function rankRound(){
  standings.sort((a,b)=>b.total-a.total||b.tens-a.tens||b.x-a.x);
  playing=false;go('rank')
 }
-function menu(){return {home:['个人训练','多人比赛','历史记录','系统设置'],pick:presets,plan:plans().map(n=>n?n+' 箭 · '+n/(plans()[0]===60?3:6)+' 组 × '+(plans()[0]===60?3:6)+' 箭':'自由练习 · 每组 6 箭'),options:['继续记分','结束并保留已录箭','放弃本次训练'],discard:['取消','确认放弃'],settings:['快速记分　'+(fast?'开启':'关闭'),'返回首页'],history:historyList.map((r,k)=>r.name.replaceAll(' ','')+' · '+r.ends.flat().length+'箭 · '+sum(r.ends.flat())+'环'),match:['创建比赛','加入模拟房间',...(standings.length?['上次排位榜','上次淘汰对阵']:[]),'返回首页'],kind:['混合弓种','单一弓种'],rooms:['混合弓种 · 18 米','混合弓种 · 30 米','复合弓 · 50 米'],dist:['18 米','30 米'],bow:bows,setup:presets,lobby:[host?'开始比赛':'准备并进入排位赛',...(mixed?['更改我的弓种']:[]),'退出房间'],raceMenu:['继续比赛','退出本场'],leave:['取消','确认退出']}[page]}
+const sizes=[667,1778,750,465],refs=[['铝靶箭',7,9],['A/C/C 靶箭',9,11],['A/C/E 靶箭',11,16],['猎箭',10,15]];
+let mode=0,ref=0,digit=-1,temp=0;
+function calculator(){
+ const foc=mode===2, [type,low,high]=refs[ref], [pivot,span,L,A]=sizes;
+ const x=foc?(A*100-50*L)/L:mode?span/63.5:pivot/25.4+1.75;
+ const ok=foc?L>0&&A>0&&A<L:sizes[mode]>0;
+ let html='<h2>'+['AMO 拉距','臂展估算拉距','箭支 FOC'][mode]+'</h2>';
+ const rows=foc?['箭长','平衡点','参考']:[mode?'臂展':'支点距'];
+ rows.forEach((label,j)=>{
+  let val=j===2?type:String(digit>=0&&j===i?temp:sizes[mode+j]).padStart(4,'0')+' mm';
+  if(digit>=0&&j===i)val=val.slice(0,digit)+'<b style="background:#101820;color:#70e4cc;padding:3px">'+val[digit]+'</b>'+val.slice(digit+1);
+  html+='<div class="row '+(i===j?'sel':'')+'">'+label+'<span>'+val+'</span></div>';
+ });
+ const hint=foc?[ '尾槽底至箭杆末端，不含箭头','尾槽底至整箭平衡点','确认切换参考箭种'][i]:mode?'双臂平伸，两手中指尖间距':'满弓时尾槽底至握把支点';
+ html+='<div style="padding:4px 10px;font-size:13px;color:#afbfcc">'+hint+'</div>';
+ const status=x<low?'偏低':x>high?'偏高':'范围内';
+ const color=digit>=0?'#afbfcc':ok&&(!foc||status==='范围内')?'#70e4cc':'#ffbb66';
+ let result=digit>=0?'调整中':!ok?'请检查长度':(mode===1?'估算 ':'')+x.toFixed(2)+(foc?'%':' in');
+ if(foc&&ok&&digit<0)result+='<span style="font-size:15px"><span style="font-size:13px;color:#afbfcc">'+low+'-'+high+'%</span><br>'+status+'</span>';
+ html+='<div style="display:flex;align-items:center;justify-content:space-evenly;margin:6px 10px;background:#18242f;border-radius:7px;height:52px;font-size:20px;text-align:center;color:'+color+'">'+result+'</div>';
+ if(!foc)html+='<div style="text-align:center;color:#afbfcc;font-size:13px">'+(mode?'臂展 / 2.5 / 25.4':'支点距 / 25.4 + 1.75')+'</div>';
+ return html;
+}
+function calcKey(k,long){
+ if(long){if(k===0){if(digit<0)return go('tools',mode);digit=-1;draw()}return}
+ if(digit<0){
+  if(k<2){if(mode===2)i=(i+(k?1:2))%3}
+  else if(i===2)ref=(ref+1)%4;
+  else{digit=0;temp=sizes[mode+i]}
+ }else if(k===2){if(++digit===4){sizes[mode+i]=temp;digit=-1}}
+ else{const place=10**(3-digit),n=Math.floor(temp/place)%10;temp+=((n+(k?9:1))%10-n)*place}
+ draw()
+}
+function menu(){return {home:['个人训练','多人比赛','历史记录','系统设置','射箭工具'],tools:['AMO 拉距','臂展估算拉距','箭支 FOC'],pick:presets,plan:plans().map(n=>n?n+' 箭 · '+n/(plans()[0]===60?3:6)+' 组 × '+(plans()[0]===60?3:6)+' 箭':'自由练习 · 每组 6 箭'),options:['继续记分','结束并保留已录箭','放弃本次训练'],discard:['取消','确认放弃'],settings:['快速记分　'+(fast?'开启':'关闭'),'返回首页'],history:historyList.map((r,k)=>r.name.replaceAll(' ','')+' · '+r.ends.flat().length+'箭 · '+sum(r.ends.flat())+'环'),match:['创建比赛','加入模拟房间',...(standings.length?['上次排位榜','上次淘汰对阵']:[]),'返回首页'],kind:['混合弓种','单一弓种'],rooms:['混合弓种 · 18 米','混合弓种 · 30 米','复合弓 · 50 米'],dist:['18 米','30 米'],bow:bows,setup:presets,lobby:[host?'开始比赛':'准备并进入排位赛',...(mixed?['更改我的弓种']:[]),'退出房间'],raceMenu:['继续比赛','退出本场'],leave:['取消','确认退出']}[page]}
 function draw(){
  let m=menu(),s='',tip='↑ ↓ 选择　确认进入　长按 ↑ 返回',label='单机训练',t=ends.flat().concat(arrows);
- if(m){
- let title={home:'射箭助手',pick:'选择训练预设',plan:presets[preset],options:'训练菜单',discard:'放弃训练？',settings:'系统设置',history:'本次历史',match:'多人比赛',kind:'选择比赛类型',rooms:'加入模拟房间',dist:'混合弓种 · 距离',bow:'选择我的弓种',setup:'单一弓种',lobby:host?'比赛大厅':'参赛大厅',raceMenu:'比赛菜单',leave:'放弃本场成绩？'}[page];
+ if(page==='calc'){s=calculator();tip=digit<0?'↑ ↓ 选择　确认修改　长按 ↑ 返回':'↑ ↓ 调值　确认'+(digit===3?'完成':'下一位')+'　长按 ↑ 取消'}
+ else if(m){
+ let title={tools:'射箭工具',home:'射箭助手',pick:'选择训练预设',plan:presets[preset],options:'训练菜单',discard:'放弃训练？',settings:'系统设置',history:'本次历史',match:'多人比赛',kind:'选择比赛类型',rooms:'加入模拟房间',dist:'混合弓种 · 距离',bow:'选择我的弓种',setup:'单一弓种',lobby:host?'比赛大厅':'参赛大厅',raceMenu:'比赛菜单',leave:'放弃本场成绩？'}[page];
  s='<h2>'+title+'</h2>';if(page==='plan')s+='<div class="line">选择训练箭数</div>';if(page==='bow')s+='<div class="copy">混合弓种 · '+distance+' 米<br>统一计分 · 同榜排名</div>';
  if(page==='lobby'){
  const tag=n=>n+'·'+playerBow(n).slice(0,2);
@@ -70,6 +104,9 @@ function draw(){
 }
 function undo(){if(arrows.length)v=arrows.pop();go('score')}
 function act(k,long){
+ if(page==='calc')return calcKey(k,long);
+ if(page==='tools'&&long&&k===0)return go('home',4);
+ if(page==='tools'&&!long&&k===2){mode=i;return go('calc')}
  let m=menu(),sc=page==='score'||page==='review';
  if(long){
  if(k===0){if(page==='plan')return go('pick',preset);if(playing){if(sc)go('raceMenu');else if(page==='leave')go('raceMenu');else go(arrows.length===perEnd?'review':'score');return}
@@ -82,7 +119,7 @@ function act(k,long){
  }
  if(m&&k<2){if(m.length)i=(i+m.length+(k?1:-1))%m.length;draw();return}
  switch(page){
- case 'home':go(['pick','match','history','settings'][i]);break;
+ case 'home':go(['pick','match','history','settings','tools'][i]);break;
  case 'pick':preset=i;go('plan');break;
  case 'plan':target=plans()[i];perEnd=target&&plans()[0]===60?3:6;ends=[];arrows=[];v=10;go('score');break;
  case 'score':if(k<2)v=Math.min(11,Math.max(0,v+(k?-1:1)));else{arrows.push(v);if(!fast)v=10;if(arrows.length===perEnd)go('review')}draw();break;

@@ -4,6 +4,7 @@
 namespace archery {
 // Retained RAM only. No pointers, handles or file-format dependency.
 struct ResumeState {
+  ToolState tool;
   Frame frames[16];
   int count, sequence, draft, revision;
   Plan plan, filter;
@@ -20,6 +21,7 @@ struct ResumeState {
     draft=m.t.current().id;
     revision=m.t.current().revision;
     std::copy(m.stack.begin(),m.stack.end(),frames);
+    tool=m.tool;
     plan=m.plan; filter=m.filter; filtered=m.filtered;
     date=m.date; candidate=m.candidate; field=m.field; edit=m.edit;
     id=m.id; group=m.group; arrow=m.arrow; selected=m.selected;
@@ -34,6 +36,7 @@ struct ResumeState {
     if (!m.t.healthy || n<1 || n>16 || m.t.data().sequence!=sequence ||
         m.t.current().id!=draft || m.t.current().revision!=revision) return;
     m.stack.assign(frames,frames+n);
+    m.tool=tool;
     m.plan=plan; m.filter=filter; m.filtered=filtered;
     m.date=date; m.candidate=candidate; m.field=field; m.edit=edit;
     m.id=id; m.group=group; m.arrow=arrow; m.selected=selected;

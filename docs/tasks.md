@@ -150,3 +150,7 @@ ctest --test-dir build -C Debug --output-on-failure --no-tests=error
 ## 自动发布验收
 
 按[发布指南](releases.md)手动运行 Release，检查 Windows CTest、官方静态检查和固件验证、五个附件及 SHA256 校验。只有推送版本标签时才创建 Release。
+
+## 射箭工具验收
+
+原型与 LVGL 同步检查。667 mm 支点距得到 28.01 in，1778 mm 臂展估算 28.00 in，两者均无范围。750 mm 箭长、465 mm 平衡点得到 12.00%，切换参考箭种后仅范围与判定变化。覆盖边界、非法输入、负值、编辑取消、返回焦点、方向互换和休眠恢复。运行 CTest、共享源码检查与官方验证。
