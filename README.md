@@ -4,14 +4,22 @@
 
 目前可以在 Windows 模拟器上完成个人训练、查看历史并模拟休眠唤醒。ESP32-C3 固件已通过官方构建和归档校验，尚未烧录。多人联网比赛和主机选举尚未实现。
 
-## 下载 v0.3.0-beta.1 测试版
+## 下载 v0.3.0-beta.2 测试版
 
 | 下载 | 使用说明 |
 | --- | --- |
-| [Windows x64 模拟器（ZIP）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.1/ArcheryPassport-v0.3.0-beta.1-win64.zip) | 完整解压后双击 `passport_ui.exe`，保留同目录的 `SDL2.dll`。 |
-| [ESP32-C3 工牌合并固件（BIN）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.1/ArcheryPassport-v0.3.0-beta.1-esp32c3-full.bin) | 适用于本项目的 8 MiB Flash 分区方案，合并镜像起始地址为 `0x0`。**尚未实机验收，写入可能清除数据，请先备份。** [查看烧录步骤](#esp32-c3-固件烧录) |
+| [Windows x64 模拟器（ZIP）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.2/ArcheryPassport-v0.3.0-beta.2-win64.zip) | 完整解压后双击 `passport_ui.exe`，保留同目录的 `SDL2.dll`。 |
+| [ESP32-C3 工牌合并固件（BIN）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.2/ArcheryPassport-v0.3.0-beta.2-esp32c3-full.bin) | 适用于本项目的 8 MiB Flash 分区方案，合并镜像起始地址为 `0x0`。**尚未实机验收，写入可能清除数据，请先备份。** [查看烧录步骤](#esp32-c3-固件烧录) |
 
-[版本说明](https://github.com/gzg0612/ArcheryPassport/releases/tag/v0.3.0-beta.1) · [完整源码（ZIP）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.1/ArcheryPassport-v0.3.0-beta.1-source.zip) · [SHA-256 校验文件](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.1/SHA256SUMS.txt)
+[版本说明](https://github.com/gzg0612/ArcheryPassport/releases/tag/v0.3.0-beta.2) · [完整源码（ZIP）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.2/ArcheryPassport-v0.3.0-beta.2-source.zip) · [SHA-256 校验文件](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.2/SHA256SUMS.txt)
+
+### v0.3.0-beta.2 更新说明
+
+本次更新集中在发布流程和使用文档。个人训练、计分和电源管理功能与上一测试版相同，已使用上一版的用户无需为此重新烧录。
+
+- 新增 Windows 模拟器界面截图和 FoloToy 官方 Web 刷机图文教程，补充 PowerShell 固件校验和烧录步骤。
+- 推送版本标签后，GitHub Actions 自动编译、测试、打包并发布附件。发布前会重新下载附件并核对 SHA-256。
+- [本次自动发布](https://github.com/gzg0612/ArcheryPassport/actions/runs/52431251021)通过全部 27 项 Windows 测试和 ESP32-C3 官方构建与镜像验证。固件尚未经过实机验收。
 
 ## 开源协议
 
@@ -64,7 +72,7 @@ FoloToy 官方固件基线保留 [MIT 许可证](firmware/LICENSE)。第三方�
 
 ## 快速体验 Windows 模拟器
 
-使用上方预编译包，或按 [Windows 构建说明](docs/windows.md) 从源码编译。启动模拟器后进入「个人训练」，选择弓种、距离和轮次，在参数页确认开始。
+[下载 Windows x64 模拟器（ZIP）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.2/ArcheryPassport-v0.3.0-beta.2-win64.zip)，解压后双击 `passport_ui.exe`，或按 [Windows 构建说明](docs/windows.md) 从源码编译。启动模拟器后进入「个人训练」，选择弓种、距离和轮次，在参数页确认开始。
 
 | 操作 | 功能 |
 | --- | --- |
@@ -80,7 +88,7 @@ FoloToy 官方固件基线保留 [MIT 许可证](firmware/LICENSE)。第三方�
 
 ## ESP32-C3 固件烧录
 
-以下步骤适用于 **FoloToy AI Passport（ESP32-C3，8 MiB Flash）** 和本项目 `v0.3.0-beta.1` 合并镜像。推荐使用下方的网页刷机方法，无需安装 Python 或编译固件。两种方法任选一种即可。该版本已通过构建与镜像校验，尚未实机验收。
+以下步骤适用于 **FoloToy AI Passport（ESP32-C3，8 MiB Flash）** 和本项目 `v0.3.0-beta.2` 合并镜像。推荐使用下方的网页刷机方法，无需安装 Python 或编译固件。两种方法任选一种即可。该版本已通过构建与镜像校验，尚未实机验收。
 
 > [!WARNING]
 > **仅在允许覆盖原固件及设备数据时继续。** 合并镜像从 `0x0` 写入，覆盖 NVS 和 PHY 数据区。请先另行保存训练历史、草稿和设置。设备不会自动保留旧固件用于回滚。
@@ -93,7 +101,7 @@ FoloToy 官方固件基线保留 [MIT 许可证](firmware/LICENSE)。第三方�
 
 #### 第一步 · 下载固件，打开刷机网页
 
-[下载 ESP32-C3 合并固件](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.1/ArcheryPassport-v0.3.0-beta.1-esp32c3-full.bin)，将文件保存到电脑。文件名为 `ArcheryPassport-v0.3.0-beta.1-esp32c3-full.bin`，大小为 869,856 字节。**无需解压，不要选 Windows 模拟器或源码 ZIP 包。**
+[下载 ESP32-C3 合并固件](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.2/ArcheryPassport-v0.3.0-beta.2-esp32c3-full.bin)，将文件保存到电脑。文件名为 `ArcheryPassport-v0.3.0-beta.2-esp32c3-full.bin`，大小为 869,856 字节。**无需解压，不要选 Windows 模拟器或源码 ZIP 包。**
 
 用 USB-C 数据线连接工牌与电脑。在电脑浏览器打开 [FoloToy 官方 Web 刷机工具](https://tool.folotoy.cn/)，点击蓝色的 **「开始刷机」**，进入下方的操作区。这一步还不会写入固件。
 
@@ -141,11 +149,11 @@ FoloToy 官方固件基线保留 [MIT 许可证](firmware/LICENSE)。第三方�
 
 #### 1. 下载并校验合并镜像
 
-从 [测试版发布页](https://github.com/gzg0612/ArcheryPassport/releases/tag/v0.3.0-beta.1) 下载以 `-esp32c3-full.bin` 结尾的文件。在下载目录打开 PowerShell，以下步骤使用同一窗口。若文件或哈希校验失败，请停止并重新下载。
+从 [测试版发布页](https://github.com/gzg0612/ArcheryPassport/releases/tag/v0.3.0-beta.2) 下载以 `-esp32c3-full.bin` 结尾的文件。在下载目录打开 PowerShell，以下步骤使用同一窗口。若文件或哈希校验失败，请停止并重新下载。
 
 ```powershell
-$bin = (Resolve-Path '.\ArcheryPassport-v0.3.0-beta.1-esp32c3-full.bin' -ErrorAction Stop).Path
-$expected = '2d16942c198fc70a4f16b2539adee34a10f6cf82c541e51e47cc7dadae471b03'
+$bin = (Resolve-Path '.\ArcheryPassport-v0.3.0-beta.2-esp32c3-full.bin' -ErrorAction Stop).Path
+$expected = '50980404935bddbec1e5735e3f00e51469e155b72d19c11f4287c2f7f102bffa'
 if ((Get-FileHash -LiteralPath $bin -Algorithm SHA256).Hash -ne $expected) {
     throw '固件校验失败，请勿烧录'
 }
