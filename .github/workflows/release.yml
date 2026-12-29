@@ -86,7 +86,7 @@ jobs:
           git archive --format=zip --prefix=ArcheryPassport/ -o "assets/$prefix-source.zip" HEAD
           cp LICENSE assets/
           cd assets
-          sha256sum *.zip *.bin LICENSE > SHA256SUMS.txt
+          sha256sum -- *.zip *.bin LICENSE > SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
@@ -114,6 +114,10 @@ jobs:
         run: |
           (cd assets && sha256sum -c SHA256SUMS.txt)
           test "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release already exists for $TAG"
+            exit 1
+          fi
           flags=()
           if [[ "$TAG" == *-* ]]; then flags+=(--prerelease --latest=false); fi
           gh release create "$TAG" assets/* --verify-tag --draft --title "ArcheryPassport $TAG" --generate-notes "${flags[@]}"
