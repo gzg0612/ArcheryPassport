@@ -9,7 +9,7 @@
 | 下载 | 使用说明 |
 | --- | --- |
 | [Windows x64 模拟器（ZIP）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.1/ArcheryPassport-v0.3.0-beta.1-win64.zip) | 完整解压后双击 `passport_ui.exe`，保留同目录的 `SDL2.dll`。 |
-| [ESP32-C3 工牌合并固件（BIN）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.1/ArcheryPassport-v0.3.0-beta.1-esp32c3-full.bin) | 适用于本项目的 8 MiB Flash 分区方案，合并镜像起始地址为 `0x0`。**尚未实机验收，写入可能清除数据，请先备份。** |
+| [ESP32-C3 工牌合并固件（BIN）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.1/ArcheryPassport-v0.3.0-beta.1-esp32c3-full.bin) | 适用于本项目的 8 MiB Flash 分区方案，合并镜像起始地址为 `0x0`。**尚未实机验收，写入可能清除数据，请先备份。** [查看烧录步骤](#esp32-c3-固件烧录) |
 
 [版本说明](https://github.com/gzg0612/ArcheryPassport/releases/tag/v0.3.0-beta.1) · [完整源码（ZIP）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.1/ArcheryPassport-v0.3.0-beta.1-source.zip) · [SHA-256 校验文件](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.1/SHA256SUMS.txt)
 
@@ -77,6 +77,77 @@ FoloToy 官方固件基线保留 [MIT 许可证](firmware/LICENSE)。第三方�
 在记分页按 F6 模拟深睡，再按一次 Enter 唤醒。确认箭数不变后，再按 Enter 录入下一箭。
 
 [固件构建](docs/phase2.md) · [电源管理](docs/phase3.md) · [界面规范](docs/ui.md) · [架构与协议](docs/architecture.md) · [开发任务](docs/tasks.md)
+
+## ESP32-C3 固件烧录
+
+以下步骤适用于 **FoloToy AI Passport（ESP32-C3，8 MiB Flash）** 和本项目 `v0.3.0-beta.1` 合并镜像。使用 Windows PowerShell 和 esptool 4.14.0，无需编译固件。该版本已通过构建与镜像校验，尚未实机验收。
+
+> [!WARNING]
+> **仅在允许覆盖原固件及设备数据时继续。** 合并镜像从 `0x0` 写入，覆盖 NVS 和 PHY 数据区。请先另行保存训练历史、草稿和设置。设备不会自动保留旧固件用于回滚。
+>
+> 如需原地保留数据，请停止操作，先核对[分区布局与分段烧录条件](firmware/docs/development/engineering/firmware-layout.zh_CN.md)。不要把应用单体镜像写到 `0x0`，也不要将全片擦除作为常规步骤。
+
+### 1. 下载并校验合并镜像
+
+从 [测试版发布页](https://github.com/gzg0612/ArcheryPassport/releases/tag/v0.3.0-beta.1) 下载以 `-esp32c3-full.bin` 结尾的文件。在下载目录打开 PowerShell，以下步骤使用同一窗口。若文件或哈希校验失败，请停止并重新下载。
+
+```powershell
+$bin = (Resolve-Path '.\ArcheryPassport-v0.3.0-beta.1-esp32c3-full.bin' -ErrorAction Stop).Path
+$expected = '2d16942c198fc70a4f16b2539adee34a10f6cf82c541e51e47cc7dadae471b03'
+if ((Get-FileHash -LiteralPath $bin -Algorithm SHA256).Hash -ne $expected) {
+    throw '固件校验失败，请勿烧录'
+}
+'固件校验通过'
+```
+
+### 2. 准备工具并确认设备
+
+安装带 Python 启动器的 Python 3。先断开工牌，在独立环境中安装工具并查看现有串口。
+
+```powershell
+py -3 -m venv .venv-archery
+$python = '.\.venv-archery\Scripts\python.exe'
+& $python -m pip install 'esptool==4.14.0'
+& $python -m serial.tools.list_ports -v
+```
+
+打开工牌电源，用支持数据传输的 USB-C 线连接电脑。再次运行下方命令，比较新增的端口，通常会显示 `USB JTAG/serial debug unit`。也可打开 Windows 设备管理器查看「端口 (COM 和 LPT)」。
+
+```powershell
+& $python -m serial.tools.list_ports -v
+```
+
+关闭占用串口的监视器和网页刷机工具。将示例 `COM7` 换成实际工牌端口，读取芯片和 Flash 信息。**无法确定目标端口、芯片不是 ESP32-C3 或容量不是 8 MB 时，请勿继续。**
+
+```powershell
+$port = 'COM7'
+& $python -m esptool --chip esp32c3 --port $port flash_id
+```
+
+### 3. 写入固件
+
+确认数据可以覆盖后再执行。保持供电和 USB 连接稳定，避免电脑休眠。等待写入和校验完成，看到 `Hash of data verified` 且命令成功退出后再操作设备。
+
+```powershell
+& $python -m esptool --chip esp32c3 --port $port --baud 460800 write_flash 0x0 $bin
+if ($LASTEXITCODE -ne 0) { throw '烧录失败，请检查上方错误信息' }
+```
+
+### 4. 重启并检查
+
+- 等待设备自动重启。若写入成功后未自动启动，可手动关机再开机。
+- 确认出现「射箭助手」首页，检查中文显示和上下键。进入「个人训练」试记一箭，再长按逻辑 ↓ 撤销。
+- 默认空闲 60 秒后息屏，5 分钟后深睡。分别测试唤醒，确认首次按键不录箭、训练页面和箭数正确恢复。
+
+### 常见问题
+
+| 现象 | 处理方法 |
+| --- | --- |
+| 没有新增串口 | 确认工牌已开机，换用可传输数据的线缆或电脑直连 USB 口。 |
+| 串口被占用或连接超时 | 关闭串口监视器，重新插拔并核对端口号。仍无法连接时查阅对应硬件版本的下载模式说明。 |
+| 写入中断或校验失败 | 检查供电、线缆和文件哈希，确认端口后可将波特率降为 `115200` 重试。不要使用强制写入或全片擦除。 |
+
+参考 [FoloToy 设备连接指南](https://ai-passport.folotoy.cn/guides/install-video-tutorial/) 和 [Espressif esptool 4.x 命令说明](https://docs.espressif.com/projects/esptool/en/release-v4/esp32c3/esptool/basic-commands.html)。
 
 ## HTML 参考原型
 
