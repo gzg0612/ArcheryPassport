@@ -80,14 +80,29 @@ FoloToy 官方固件基线保留 [MIT 许可证](firmware/LICENSE)。第三方�
 
 ## ESP32-C3 固件烧录
 
-以下步骤适用于 **FoloToy AI Passport（ESP32-C3，8 MiB Flash）** 和本项目 `v0.3.0-beta.1` 合并镜像。使用 Windows PowerShell 和 esptool 4.14.0，无需编译固件。该版本已通过构建与镜像校验，尚未实机验收。
+以下步骤适用于 **FoloToy AI Passport（ESP32-C3，8 MiB Flash）** 和本项目 `v0.3.0-beta.1` 合并镜像。推荐使用下方的网页刷机方法，无需安装 Python 或编译固件。两种方法任选一种即可。该版本已通过构建与镜像校验，尚未实机验收。
 
 > [!WARNING]
 > **仅在允许覆盖原固件及设备数据时继续。** 合并镜像从 `0x0` 写入，覆盖 NVS 和 PHY 数据区。请先另行保存训练历史、草稿和设置。设备不会自动保留旧固件用于回滚。
 >
 > 如需原地保留数据，请停止操作，先核对[分区布局与分段烧录条件](firmware/docs/development/engineering/firmware-layout.zh_CN.md)。不要把应用单体镜像写到 `0x0`，也不要将全片擦除作为常规步骤。
 
-### 1. 下载并校验合并镜像
+### 方法一 · FoloToy 官方 Web 刷机工具（推荐）
+
+准备一台装有 **Chrome 或 Edge** 的电脑、一根支持数据传输的 USB-C 线和已开机的工牌。关闭串口监视器及其他可能占用设备的刷机页面。
+
+1. **下载固件。** 点击 [下载 ESP32-C3 合并固件](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.1/ArcheryPassport-v0.3.0-beta.1-esp32c3-full.bin)，保存到电脑。文件名为 `ArcheryPassport-v0.3.0-beta.1-esp32c3-full.bin`，大小为 869,856 字节。无需解压，**不要选择 Windows 模拟器或源码 ZIP 包**。
+2. **打开网页。** 用数据线连接工牌与电脑，在电脑浏览器打开 [FoloToy 官方 Web 刷机工具](https://tool.folotoy.cn/)，点击「开始刷机」进入「FOLOTOY 本地刷机」区域。
+3. **01 · 连接设备。** 保持默认波特率 `115200`，点击「连接设备」。在浏览器弹窗中选中 `USB JTAG/serial debug unit`，再点「连接」。Windows 通常显示 `COMxx`，macOS 通常显示 `cu.usbmodem…`。若有多个相似端口，可先取消，拔插工牌对比新增的端口。不能确定时请勿继续。
+4. **02 · 选择固件。** 点击「选择 .bin 或 .zip 文件」，只选第 1 步下载的一个 `-esp32c3-full.bin`。**核对写入地址为 `0x0`（即 `0x00000000`）**。若地址不同且无法修改，请停止操作。
+5. **03 · 写入与重启。** 再次确认可以覆盖工牌上的数据，点击「开始写入」。等待进度达到 100% 且页面提示成功。期间不要拔线、刷新或关闭网页，也不要让电脑休眠。
+6. **检查结果。** 工牌应自动重启并显示「射箭助手」。继续进行[烧录后检查](#烧录后检查)，无需再执行下方命令。
+
+如果「选择固件」按钮是灰色，请先完成串口连接。若网页提示浏览器不支持连接，请用电脑上的最新版 Chrome 或 Edge 直接打开工具网址。写入失败时可点击「查看日志」，再参考[常见问题](#常见问题)。
+
+### 方法二 · Windows PowerShell 与 esptool 4.14.0
+
+#### 1. 下载并校验合并镜像
 
 从 [测试版发布页](https://github.com/gzg0612/ArcheryPassport/releases/tag/v0.3.0-beta.1) 下载以 `-esp32c3-full.bin` 结尾的文件。在下载目录打开 PowerShell，以下步骤使用同一窗口。若文件或哈希校验失败，请停止并重新下载。
 
@@ -100,7 +115,7 @@ if ((Get-FileHash -LiteralPath $bin -Algorithm SHA256).Hash -ne $expected) {
 '固件校验通过'
 ```
 
-### 2. 准备工具并确认设备
+#### 2. 准备工具并确认设备
 
 安装带 Python 启动器的 Python 3。先断开工牌，在独立环境中安装工具并查看现有串口。
 
@@ -124,7 +139,7 @@ $port = 'COM7'
 & $python -m esptool --chip esp32c3 --port $port flash_id
 ```
 
-### 3. 写入固件
+#### 3. 写入固件
 
 确认数据可以覆盖后再执行。保持供电和 USB 连接稳定，避免电脑休眠。等待写入和校验完成，看到 `Hash of data verified` 且命令成功退出后再操作设备。
 
@@ -133,7 +148,7 @@ $port = 'COM7'
 if ($LASTEXITCODE -ne 0) { throw '烧录失败，请检查上方错误信息' }
 ```
 
-### 4. 重启并检查
+### 烧录后检查
 
 - 等待设备自动重启。若写入成功后未自动启动，可手动关机再开机。
 - 确认出现「射箭助手」首页，检查中文显示和上下键。进入「个人训练」试记一箭，再长按逻辑 ↓ 撤销。
