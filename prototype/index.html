@@ -71,7 +71,11 @@ function calcKey(k,long){
  else{const place=10**(3-digit),n=Math.floor(temp/place)%10;temp+=((n+(k?9:1))%10-n)*place}
  draw()
 }
-function menu(){return {home:['个人训练','多人比赛','历史记录','系统设置','射箭工具'],tools:['AMO 拉距','臂展估算拉距','箭支 FOC'],pick:presets,plan:plans().map(n=>n?n+' 箭 · '+n/(plans()[0]===60?3:6)+' 组 × '+(plans()[0]===60?3:6)+' 箭':'自由练习 · 每组 6 箭'),options:['继续记分','结束并保留已录箭','放弃本次训练'],discard:['取消','确认放弃'],settings:['快速记分　'+(fast?'开启':'关闭'),'返回首页'],history:historyList.map((r,k)=>r.name.replaceAll(' ','')+' · '+r.ends.flat().length+'箭 · '+sum(r.ends.flat())+'环'),match:['创建比赛','加入模拟房间',...(standings.length?['上次排位榜','上次淘汰对阵']:[]),'返回首页'],kind:['混合弓种','单一弓种'],rooms:['混合弓种 · 18 米','混合弓种 · 30 米','复合弓 · 50 米'],dist:['18 米','30 米'],bow:bows,setup:presets,lobby:[host?'开始比赛':'准备并进入排位赛',...(mixed?['更改我的弓种']:[]),'退出房间'],raceMenu:['继续比赛','退出本场'],leave:['取消','确认退出']}[page]}
+const homeItems=[['pick','个人训练'],['match','多人比赛'],['history','历史记录'],['tools','射箭工具']];
+// 系统设置始终追加在所有功能之后。
+homeItems.push(['settings','系统设置']);
+function returnHome(){go('home',homeItems.findIndex(([target])=>target===page))}
+function menu(){return {home:homeItems.map(([,label])=>label),tools:['AMO 拉距','臂展估算拉距','箭支 FOC'],pick:presets,plan:plans().map(n=>n?n+' 箭 · '+n/(plans()[0]===60?3:6)+' 组 × '+(plans()[0]===60?3:6)+' 箭':'自由练习 · 每组 6 箭'),options:['继续记分','结束并保留已录箭','放弃本次训练'],discard:['取消','确认放弃'],settings:['快速记分　'+(fast?'开启':'关闭'),'返回首页'],history:historyList.map((r,k)=>r.name.replaceAll(' ','')+' · '+r.ends.flat().length+'箭 · '+sum(r.ends.flat())+'环'),match:['创建比赛','加入模拟房间',...(standings.length?['上次排位榜','上次淘汰对阵']:[]),'返回首页'],kind:['混合弓种','单一弓种'],rooms:['混合弓种 · 18 米','混合弓种 · 30 米','复合弓 · 50 米'],dist:['18 米','30 米'],bow:bows,setup:presets,lobby:[host?'开始比赛':'准备并进入排位赛',...(mixed?['更改我的弓种']:[]),'退出房间'],raceMenu:['继续比赛','退出本场'],leave:['取消','确认退出']}[page]}
 function draw(){
  let m=menu(),s='',tip='↑ ↓ 选择　确认进入　长按 ↑ 返回',label='单机训练',t=ends.flat().concat(arrows);
  if(page==='calc'){s=calculator();tip=digit<0?'↑ ↓ 选择　确认修改　长按 ↑ 返回':'↑ ↓ 调值　确认'+(digit===3?'完成':'下一位')+'　长按 ↑ 取消'}
@@ -105,7 +109,7 @@ function draw(){
 function undo(){if(arrows.length)v=arrows.pop();go('score')}
 function act(k,long){
  if(page==='calc')return calcKey(k,long);
- if(page==='tools'&&long&&k===0)return go('home',4);
+ if((page==='tools'||page==='settings')&&long&&k===0)return returnHome();
  if(page==='tools'&&!long&&k===2){mode=i;return go('calc')}
  let m=menu(),sc=page==='score'||page==='review';
  if(long){
@@ -119,14 +123,14 @@ function act(k,long){
  }
  if(m&&k<2){if(m.length)i=(i+m.length+(k?1:-1))%m.length;draw();return}
  switch(page){
- case 'home':go(['pick','match','history','settings','tools'][i]);break;
+ case 'home':go(homeItems[i][0]);break;
  case 'pick':preset=i;go('plan');break;
  case 'plan':target=plans()[i];perEnd=target&&plans()[0]===60?3:6;ends=[];arrows=[];v=10;go('score');break;
  case 'score':if(k<2)v=Math.min(11,Math.max(0,v+(k?-1:1)));else{arrows.push(v);if(!fast)v=10;if(arrows.length===perEnd)go('review')}draw();break;
  case 'review':if(k===1)undo();else if(!k)go(playing?'raceMenu':'options');else if(arrows.length===perEnd){if(playing)return rankRound();ends.push(arrows);arrows=[];v=10;if(target&&ends.length*perEnd===target)return finishTraining();go('score')}else go('score');break;
  case 'options':if(!i)go(arrows.length===perEnd?'review':'score');else if(i===2)go('discard');else finishTraining();break;
  case 'discard':go(i?'home':'options');break;
- case 'settings':if(i)go('home');else{fast=!fast;draw()}break;
+ case 'settings':if(i)returnHome();else{fast=!fast;draw()}break;
  case 'history':if(historyList.length){detail=i;group=0;go('detail')}else go('home');break;
  case 'detail':case 'summary':if(k===2)page==='detail'?go('history',detail):go('home');else{group=Math.max(0,Math.min(historyList[detail].ends.length-1,group+(k?1:-1)));draw()}break;
  case 'match':

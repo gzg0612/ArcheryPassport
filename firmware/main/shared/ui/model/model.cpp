@@ -59,13 +59,26 @@ string Model::editText() const {
     return "自由练习";
   return number(edit);
 }
+struct HomeItem {
+  Page target;
+  const char *title;
+};
+static constexpr HomeItem homeItems[] = {
+    {Pick, "个人训练"}, {Offline, "多人比赛"}, {History, "历史记录"},
+    {Tools, "射箭工具"}, {Settings, "系统设置"}};
+static_assert(homeItems[std::size(homeItems) - 1].target == Settings,
+              "Insert new home items before Settings");
+
 Menu Model::menu() const {
   auto &a = t.current();
   switch (page()) {
-  case Home:
-    return {
-        "射箭助手",
-        {a.id ? "继续训练" : "个人训练", "多人比赛", "历史记录", "系统设置", "射箭工具"}};
+  case Home: {
+    Menu m{"射箭助手", {}};
+    m.rows.reserve(std::size(homeItems));
+    for (const auto &item : homeItems)
+      m.rows.emplace_back(item.target == Pick && a.id ? "继续训练" : item.title);
+    return m;
+  }
   case Tools:
     return {"射箭工具", {"AMO 拉距", "臂展估算拉距", "箭支 FOC"}};
   case Pick: {
@@ -444,8 +457,9 @@ void Model::input(Key k) {
     return;
   }
   switch (p) {
-  case Home:
-    if (i == 0) {
+  case Home: {
+    const Page target = homeItems[i].target;
+    if (target == Pick) {
       if (a.id) {
         if (save(t.resume())) {
           candidate = t.data().fast && t.current().pending()
@@ -463,12 +477,12 @@ void Model::input(Key k) {
         }
         push(Pick, pick);
       }
-    } else if (i == 2) {
-      filtered = false;
-      push(History);
-    } else
-      push(i == 1 ? Offline : i == 3 ? Settings : Tools);
+    } else {
+      if (target == History) filtered = false;
+      push(target);
+    }
     break;
+  }
   case Tools:
     tool.mode = i;
     push(Calculator);
@@ -554,7 +568,7 @@ void Model::input(Key k) {
     else if (i == 6)
       push(PowerMenu);
     else if (i == 7)
-      home(3);
+      pop();
     break;
   case PowerMenu:
     if (i < 4) {

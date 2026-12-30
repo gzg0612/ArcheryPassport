@@ -139,7 +139,7 @@ int smokeTest(Display &display, View &view, Model &m) {
     for (int x = 0; x < 240; ++x)
       if (pixel(x, y) != reference[y * 240 + x])
         return 33;
-  send({Up, Ok, Ok});
+  send({Up, Up, Ok, Ok});
   if (m.page() != Calculator || !shot("amo")) return 50;
   send({Back, Down, Ok});
   if (!shot("span")) return 51;
@@ -147,7 +147,7 @@ int smokeTest(Display &display, View &view, Model &m) {
   if (!shot("foc")) return 52;
   send({Down, Ok});
   if (!shot("digits")) return 53;
-  send({Back, Back, Back, Up, Ok, Down, Down, Down});
+  send({Back, Back, Back, Down, Ok, Down, Down, Down});
   if (!shot("direction"))
     return 28;
   send({Ok});
@@ -155,20 +155,20 @@ int smokeTest(Display &display, View &view, Model &m) {
     return 29;
   // A held physical Down produces Undo before orientation mapping.
   send({Undo});
-  if (m.page() != Home || m.index() != 3 || !shot("controls"))
+  if (m.page() != Home || m.index() + 1 != int(m.menu().rows.size()) || !shot("controls"))
     return 30;
-  send({Ok, Up, Up, Up, Ok, Back, Down, Down});
+  send({Ok, Up, Up, Up, Ok, Back, Down});
   if (display.inverted || m.page() != Home || m.index() != 0)
     return 31;
   m.warning = "保存失败，请检查空间后重试";
   if (!shot("error"))
     return 22;
   m.warning.clear();
-  send({Up, Up, Ok, Down, Ok});
+  send({Up, Ok, Down, Ok});
   m.nick = "WWWWWWWWWWWW";
   if (!shot("nickname"))
     return 23;
-  send({Back, Back, Down, Down});
+  send({Back, Back, Down});
   for (int n : {1, 2, 3}) {
     display.scale(n);
     int w, h;
@@ -301,7 +301,8 @@ int run(bool smoke) {
   if (smoke) {
     auto rc=smokeTest(display,view,model);
     if (!rc) {
-      model.home(3);
+      model.home();
+      model.input(Up);
       model.input(Ok);
       model.stack.back().index=6;
       model.input(Ok);
