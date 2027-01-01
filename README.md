@@ -1,20 +1,25 @@
 # FoloToy AI Passport 射箭训练及竞赛系统
 
-**v0.3.0-beta.6 新增 macOS Apple Silicon 原生安装包。** 支持 Retina 显示，无需 Rosetta 或另装 SDL2。
+**v0.3.0-beta.7 使用 SSH 签名的发布提交和版本标签。** 桌面版和工牌固件功能与 beta.6 相同，已安装 beta.6 的用户无需升级或重新烧录。
 
 Windows 和 [macOS Apple Silicon 原生演示版](docs/macos.md)支持个人训练、历史记录和休眠唤醒模拟。ESP32-C3 固件已通过官方构建和归档校验，尚未烧录或实机验收。多人联网比赛和主机选举尚未实现。
 
-## 下载 v0.3.0-beta.6 测试版
+## 下载 v0.3.0-beta.7 测试版
 
 > 启动桌面模拟器后，从首页首项按两次 ↑ 再按 Enter 进入[射箭工具](#射箭工具)。也可下载源码，打开[交互原型](prototype/index.html) 体验操作。
 
 | 下载 | 使用说明 |
 | --- | --- |
-| [macOS Apple Silicon（DMG）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.6/ArcheryPassport-v0.3.0-beta.6-macos-arm64.dmg) | 打开镜像，将 ArcheryPassport 拖入“应用程序”。仅支持 Apple 芯片。应用使用临时签名，未经 Apple 公证，系统可能阻止打开。[安装与构建说明](docs/macos.md) |
-| [Windows x64 模拟器（ZIP）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.6/ArcheryPassport-v0.3.0-beta.6-win64.zip) | 完整解压后双击 `passport_ui.exe`，保留同目录的 `SDL2.dll`。 |
-| [ESP32-C3 工牌合并固件（BIN）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.6/ArcheryPassport-v0.3.0-beta.6-esp32c3-full.bin) | 适用于本项目的 8 MiB Flash 分区方案，合并镜像起始地址为 `0x0`。**尚未实机验收，写入可能清除数据，请先备份。** [查看烧录步骤](#esp32-c3-固件烧录) |
+| [macOS Apple Silicon（DMG）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.7/ArcheryPassport-v0.3.0-beta.7-macos-arm64.dmg) | 打开镜像，将 ArcheryPassport 拖入“应用程序”。仅支持 Apple 芯片。应用使用临时签名，未经 Apple 公证，系统可能阻止打开。[安装与构建说明](docs/macos.md) |
+| [Windows x64 模拟器（ZIP）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.7/ArcheryPassport-v0.3.0-beta.7-win64.zip) | 完整解压后双击 `passport_ui.exe`，保留同目录的 `SDL2.dll`。 |
+| [ESP32-C3 工牌合并固件（BIN）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.7/ArcheryPassport-v0.3.0-beta.7-esp32c3-full.bin) | 适用于本项目的 8 MiB Flash 分区方案，合并镜像起始地址为 `0x0`。**尚未实机验收，写入可能清除数据，请先备份。** [查看烧录步骤](#esp32-c3-固件烧录) |
 
-[版本说明](https://github.com/gzg0612/ArcheryPassport/releases/tag/v0.3.0-beta.6) · [完整源码（ZIP）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.6/ArcheryPassport-v0.3.0-beta.6-source.zip) · [SHA-256 校验文件](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.6/SHA256SUMS.txt)
+[版本说明](https://github.com/gzg0612/ArcheryPassport/releases/tag/v0.3.0-beta.7) · [完整源码（ZIP）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.7/ArcheryPassport-v0.3.0-beta.7-source.zip) · [SHA-256 校验文件](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.7/SHA256SUMS.txt)
+
+### v0.3.0-beta.7 更新说明
+
+- 发布提交和版本标签由 Mac 上的 SSH 密钥签名，可在 GitHub 上查看 Verified 标识。macOS 安装包仍使用临时签名，未经 Apple 公证。
+- Windows、macOS 和 ESP32-C3 使用与 beta.6 相同的应用源码重新构建。请用本版的 `SHA256SUMS.txt` 校验下载文件。
 
 ### v0.3.0-beta.6 更新说明
 
@@ -145,9 +150,9 @@ FOC 表示整箭平衡点相对箭长中点向前偏移的距离占箭长的百�
 
 ## 快速体验桌面模拟器
 
-[下载 macOS Apple Silicon 安装包（DMG）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.6/ArcheryPassport-v0.3.0-beta.6-macos-arm64.dmg)，将应用拖入“应用程序”后启动。Mac 键盘如默认控制系统功能，请配合 Fn 使用功能键。
+[下载 macOS Apple Silicon 安装包（DMG）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.7/ArcheryPassport-v0.3.0-beta.7-macos-arm64.dmg)，将应用拖入“应用程序”后启动。Mac 键盘如默认控制系统功能，请配合 Fn 使用功能键。
 
-[下载 Windows x64 模拟器（ZIP）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.6/ArcheryPassport-v0.3.0-beta.6-win64.zip)，解压后双击 `passport_ui.exe`，或按 [Windows 构建说明](docs/windows.md) 从源码编译。
+[下载 Windows x64 模拟器（ZIP）](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.7/ArcheryPassport-v0.3.0-beta.7-win64.zip)，解压后双击 `passport_ui.exe`，或按 [Windows 构建说明](docs/windows.md) 从源码编译。
 
 启动模拟器后进入「个人训练」，选择弓种、距离和轮次，在参数页确认开始。
 
@@ -165,7 +170,7 @@ FOC 表示整箭平衡点相对箭长中点向前偏移的距离占箭长的百�
 
 ## ESP32-C3 固件烧录
 
-以下步骤适用于 **FoloToy AI Passport（ESP32-C3，8 MiB Flash）** 和本项目 `v0.3.0-beta.6` 合并镜像。推荐使用下方的网页刷机方法，无需安装 Python 或编译固件。两种方法任选一种即可。该版本已通过构建与镜像校验，尚未实机验收。
+以下步骤适用于 **FoloToy AI Passport（ESP32-C3，8 MiB Flash）** 和本项目 `v0.3.0-beta.7` 合并镜像。推荐使用下方的网页刷机方法，无需安装 Python 或编译固件。两种方法任选一种即可。该版本已通过构建与镜像校验，尚未实机验收。
 
 > [!WARNING]
 > **仅在允许覆盖原固件及设备数据时继续。** 合并镜像从 `0x0` 写入，覆盖 NVS 和 PHY 数据区。请先另行保存训练历史、草稿和设置。设备不会自动保留旧固件用于回滚。
@@ -178,7 +183,7 @@ FOC 表示整箭平衡点相对箭长中点向前偏移的距离占箭长的百�
 
 #### 第一步 · 下载固件，打开刷机网页
 
-[下载 ESP32-C3 合并固件](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.6/ArcheryPassport-v0.3.0-beta.6-esp32c3-full.bin)，将文件保存到电脑。文件名为 `ArcheryPassport-v0.3.0-beta.6-esp32c3-full.bin`。**无需解压，不要选 Windows 模拟器或源码 ZIP 包。**
+[下载 ESP32-C3 合并固件](https://github.com/gzg0612/ArcheryPassport/releases/download/v0.3.0-beta.7/ArcheryPassport-v0.3.0-beta.7-esp32c3-full.bin)，将文件保存到电脑。文件名为 `ArcheryPassport-v0.3.0-beta.7-esp32c3-full.bin`。**无需解压，不要选 Windows 模拟器或源码 ZIP 包。**
 
 用 USB-C 数据线连接工牌与电脑。在电脑浏览器打开 [FoloToy 官方 Web 刷机工具](https://tool.folotoy.cn/)，点击蓝色的 **「开始刷机」**，进入下方的操作区。这一步还不会写入固件。
 
@@ -226,10 +231,10 @@ FOC 表示整箭平衡点相对箭长中点向前偏移的距离占箭长的百�
 
 #### 1. 下载并校验合并镜像
 
-从 [测试版发布页](https://github.com/gzg0612/ArcheryPassport/releases/tag/v0.3.0-beta.6) 下载以 `-esp32c3-full.bin` 结尾的文件和同一版本的 `SHA256SUMS.txt`，放入同一个目录。在下载目录打开 PowerShell，以下步骤使用同一窗口。若文件或哈希校验失败，请停止并重新下载。
+从 [测试版发布页](https://github.com/gzg0612/ArcheryPassport/releases/tag/v0.3.0-beta.7) 下载以 `-esp32c3-full.bin` 结尾的文件和同一版本的 `SHA256SUMS.txt`，放入同一个目录。在下载目录打开 PowerShell，以下步骤使用同一窗口。若文件或哈希校验失败，请停止并重新下载。
 
 ```powershell
-$bin = (Resolve-Path '.\ArcheryPassport-v0.3.0-beta.6-esp32c3-full.bin' -ErrorAction Stop).Path
+$bin = (Resolve-Path '.\ArcheryPassport-v0.3.0-beta.7-esp32c3-full.bin' -ErrorAction Stop).Path
 $pattern = '^([0-9a-fA-F]{64})\s+' + [regex]::Escape((Split-Path -Leaf $bin)) + '$'
 $entries = @(Select-String -LiteralPath '.\SHA256SUMS.txt' -Pattern $pattern -ErrorAction Stop)
 if ($entries.Count -ne 1) { throw '请检查校验文件与固件版本是否一致' }
