@@ -4,26 +4,38 @@
 #include <iostream>
 #include <set>
 #include <string>
-#include <windows.h>
 
 int main() {
   lv_init();
   std::set<uint32_t> required;
-  for (auto folder : {"ui/model", "ui/widgets", "ui/pages", "platform/windows"}) {
+  for (auto folder : {"ui/model", "ui/widgets", "ui/pages", "platform/desktop", "platform/windows"}) {
     for (auto &entry : std::filesystem::directory_iterator(folder)) {
       auto ext = entry.path().extension();
       if (ext != ".cpp" && ext != ".h")
         continue;
       std::ifstream file(entry.path(), std::ios::binary);
       std::string bytes((std::istreambuf_iterator<char>(file)), {});
-      std::wstring wide(bytes.size(), L' ');
-      int n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, bytes.data(),
-                                  int(bytes.size()), wide.data(), int(wide.size()));
-      if (!n)
+      if (!file || bytes.empty())
         return 2;
-      for (int j = 0; j < n; ++j)
-        if (wide[j] > 127 && wide[j] != 0xfeff)
-          required.insert(wide[j]);
+      for (size_t i = 0; i < bytes.size();) {
+        auto lead = static_cast<unsigned char>(bytes[i++]);
+        if (lead < 128)
+          continue;
+        if (lead < 0xc2 || lead > 0xf4)
+          return 2;
+        int extra = lead < 0xe0 ? 1 : lead < 0xf0 ? 2 : 3;
+        uint32_t cp = lead & (0x7f >> (extra + 1));
+        for (int j = 0; j < extra; ++j) {
+          if (i == bytes.size() || (bytes[i] & 0xc0) != 0x80)
+            return 2;
+          cp = (cp << 6) | (bytes[i++] & 0x3f);
+        }
+        if ((extra == 2 && cp < 0x800) || (extra == 3 && cp < 0x10000) ||
+            (cp >= 0xd800 && cp <= 0xdfff) || cp > 0x10ffff)
+          return 2;
+        if (cp != 0xfeff)
+          required.insert(cp);
+      }
     }
   }
   for (int c = 32; c <= 126; ++c)

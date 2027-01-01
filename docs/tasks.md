@@ -1,6 +1,6 @@
 # 开发任务与验收
 
-当前顺序优先公共计分、P1 和 Windows 个人训练界面。参见 [构建与运行](windows.md) 和 [验收结果](results.md)。比赛、联网和硬件阶段待开发。
+当前顺序优先公共计分、P1 和 Windows 个人训练界面。参见 [Windows 构建与运行](windows.md)、[macOS 构建与测试](macos.md) 和 [验收结果](results.md)。比赛、联网和硬件阶段待开发。
 
 ## 第二阶段　官方工程规范化
 

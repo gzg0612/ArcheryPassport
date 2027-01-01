@@ -83,7 +83,7 @@
 | ui/pages | HomePage、TrainingPage、ScorePage、ReviewPage、SummaryPage、LobbyPage、RankingPage、BracketPage、HistoryPage、SettingsPage |
 | ui/widgets | ScoreBall、StatusBar、ScoreChart、MenuList、ConfirmDialog。统一使用 Theme 定义颜色、字级和间距 |
 | ui/assets | 字体字符清单、资源生成步骤、图标和许可说明 |
-| platform/windows | SDL2 窗口、时钟、键盘、截图和模拟数据。与无图形的 platform/host 故障模拟器分离 |
+| platform/desktop | Windows 和 macOS 共用 SDL2 窗口、时钟、键盘、截图和模拟数据。与无图形的 platform/host 故障模拟器分离 |
 | firmware | BSP 显示与三键驱动、存储和网络事件适配。与桌面端共用 LVGL 页面 |
 
 PageManager 持有页面栈与焦点。输入经页面状态机生成命令，业务层验证后返回只读快照，UI 线程更新控件。不得从无线回调、存储任务直接调用 LVGL。切换页面时释放计时器和事件订阅，避免反复创建整屏对象。对照官方 BSP 锁定相同 LVGL 主版本及字体配置，记录依赖来源、版本和许可证。

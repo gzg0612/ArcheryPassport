@@ -68,6 +68,21 @@ void run(string name) {
     CHECK(s.add(0) && s.add(10) && s.add(9) && !s.add(-1) && !s.add(12) &&
           !s.add(X, false));
     CHECK(s.total == 19 && s.count == 3);
+  } else if (name == "ScoreParity") {
+    // All arrow values, two full ends and a partial end, then reload.
+    CHECK(t.start(plan, 20260101));
+    record({X, 10, 9, 8, 7, 6});
+    CHECK(t.seal());
+    record({5, 4, 3, 2, 1, Miss});
+    CHECK(t.seal());
+    record({X, Miss});
+    CHECK(t.finish());
+    Training restored(mem, c);
+    auto s = restored.aggregate();
+    CHECK(s.count == 14 && s.total == 75 && average(s) == "5.36");
+    CHECK(s.tens == 3 && s.xs == 2);
+    for (int i = Miss; i <= X; ++i)
+      CHECK(s.hits[i] == ((i == Miss || i == X) ? 2 : 1));
   } else if (name == "T01") {
     sample();
     CHECK(t.finish());

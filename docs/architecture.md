@@ -196,7 +196,7 @@ FoloToy 官方资料列出 ESP32-C3、8 MB Flash、无 PSRAM、240 × 320 屏幕
 
 ## 9　界面架构
 
-Windows 和工牌共用 LVGL 视图。SDL2 与硬件 BSP 分别适配输入和显示。训练和比赛共用记分页，保存状态分别由本机存储和赛事提交结果决定。详见 [三键界面规范](ui.md) 和 [交互原型](../prototype/index.html)。
+Windows、macOS 和工牌共用 LVGL 视图。SDL2 与硬件 BSP 分别适配输入和显示。训练和比赛共用记分页，保存状态分别由本机存储和赛事提交结果决定。详见 [三键界面规范](ui.md) 和 [交互原型](../prototype/index.html)。
 
 继续阅读 [开发任务与验收](tasks.md)。
 

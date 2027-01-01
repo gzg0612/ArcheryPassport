@@ -68,7 +68,7 @@ training_demo 在当前目录使用 demo.ap1，模拟两次创建引擎和草稿
 
 ## 工程边界和依赖
 
-- core/scoring 是纯头文件计分库。core/training 管理训练和统计。ports/platform.h 提供时钟，ITrainingStore 注入存储。ui/model 无图形依赖。ui/pages 和 ui/widgets 复用 LVGL 控件，platform/windows 负责 SDL 输入和显示，platform/host 提供主机文件和时钟适配。
+- core/scoring 是纯头文件计分库。core/training 管理训练和统计。ports/platform.h 提供时钟，ITrainingStore 注入存储。ui/model 无图形依赖。ui/pages 和 ui/widgets 复用 LVGL 控件，platform/windows 保留 WinMain 和单实例互斥锁，platform/desktop 负责 SDL 输入和显示，platform/host 提供主机文件和时钟适配。
 - [官方 BSP 锁文件](https://github.com/FoloToy/ai-passport/blob/c4072edd0be930b39f6d6c1e72c75012ee4c5a8a/dependencies.lock) 对应 ESP-IDF 5.5.3、esp_lvgl_port 2.9.0 和 LVGL 9.5.0。[组件声明](https://github.com/FoloToy/ai-passport/blob/c4072edd0be930b39f6d6c1e72c75012ee4c5a8a/components/bsp/idf_component.yml) 允许 ^9.5.0。桌面固定 [LVGL v9.5.0](https://github.com/lvgl/lvgl/tree/85aa60d18b3d5e5588d7b247abf90198f07c8a63) 的源码子集，MIT 许可。SDL 使用 [2.32.10 VC 开发包](https://github.com/libsdl-org/SDL/releases/tag/release-2.32.10) 的头文件、x64 导入库及 DLL，zlib 许可。许可文本在 third_party。
 - [官方显示实现](https://github.com/FoloToy/ai-passport/blob/c4072edd0be930b39f6d6c1e72c75012ee4c5a8a/components/bsp/src/bsp_display_lvgl.c) 通过 bsp_lvgl_init 和 bsp_lvgl_lock/unlock 管理显示，使用单块 40 行缓冲。桌面 LVGL 使用 RGB565、20 ms 刷新周期、单块 20 行缓冲共 9600 字节。完整像素表面仅用于 SDL 缩放和截图。移植时应复用 BSP 缓冲，通过 bsp_button_init 回调投递事件。
 - [官方分区](https://github.com/FoloToy/ai-passport/blob/c4072edd0be930b39f6d6c1e72c75012ee4c5a8a/partitions.csv) 的 NVS、PHY、factory 大小分别为 0x6000、0x1000、0x7f0000，没有训练专用分区。本阶段未修改分区。桌面存储会复制训练快照并在内存中保留历史，移植需改成分页和增量写入，另行实测无 PSRAM 设备上的堆、栈、Flash 磨损和断电恢复。
