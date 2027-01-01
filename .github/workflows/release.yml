@@ -32,6 +32,9 @@ jobs:
           if-no-files-found: error
           overwrite: true
 
+  macos:
+    uses: ./.github/workflows/macos.yml
+
   firmware:
     runs-on: ubuntu-24.04
     steps:
@@ -42,7 +45,7 @@ jobs:
         run: |
           python3 tools/sync-firmware.py
           lint="$(firmware/tools/install-actionlint.sh "$RUNNER_TEMP/actionlint")"
-          "$lint" .github/workflows/release.yml
+          "$lint" .github/workflows/*.yml
           ACTIONLINT_BIN="$lint" firmware/tools/validate.sh --static
       - name: Build, merge and verify ESP32-C3 firmware
         uses: espressif/esp-idf-ci-action@9d38657f3d789ca759b2b37aaf5ceffbc42c4f0d # v1
@@ -63,7 +66,7 @@ jobs:
           overwrite: true
 
   package:
-    needs: [windows, firmware]
+    needs: [windows, macos, firmware]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -72,7 +75,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           path: inputs
-          pattern: '{windows,firmware}'
+          pattern: '{windows,macos-arm64,firmware}'
       - name: Prepare and verify assets
         env:
           TAG: ${{ github.event_name == 'push' && github.ref_name || 'v0.0.0-preview' }}
@@ -82,11 +85,12 @@ jobs:
           mkdir assets
           unzip -t inputs/windows/win64.zip
           mv inputs/windows/win64.zip "assets/$prefix-win64.zip"
+          mv inputs/macos-arm64/ArcheryPassport-arm64.dmg "assets/$prefix-macos-arm64.dmg"
           mv inputs/firmware/FoloToy-AI-Passport-full.bin "assets/$prefix-esp32c3-full.bin"
           git archive --format=zip --prefix=ArcheryPassport/ -o "assets/$prefix-source.zip" HEAD
           cp LICENSE assets/
           cd assets
-          sha256sum -- *.zip *.bin LICENSE > SHA256SUMS.txt
+          sha256sum -- *.zip *.dmg *.bin LICENSE > SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:

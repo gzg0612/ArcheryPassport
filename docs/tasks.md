@@ -149,7 +149,7 @@ ctest --test-dir build -C Debug --output-on-failure --no-tests=error
 
 ## 自动发布验收
 
-按[发布指南](releases.md)手动运行 Release，检查 Windows CTest、官方静态检查和固件验证、五个附件及 SHA256 校验。只有推送版本标签时才创建 Release。
+按[发布指南](releases.md)手动运行 Release，检查 Windows CTest、macOS 两套 CTest 和 ARM64 DMG、官方静态检查和固件验证、六个附件及 SHA256 校验。只有推送版本标签时才创建 Release。
 
 ## 首页菜单顺序验收
 

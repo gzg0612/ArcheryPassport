@@ -2,7 +2,7 @@
 
 ## 直接运行
 
-打开 `ArcheryPassport-arm64.dmg`，把应用拖入 Applications，再从“应用程序”启动。应用仅含 arm64 架构，无需 Rosetta、Homebrew 或另装 SDL。构建时使用本机临时签名，未用 Developer ID 签名或公证。通过网络分发时，Gatekeeper 可能阻止打开。
+从 [Releases](https://github.com/gzg0612/ArcheryPassport/releases) 选择带有 `-macos-arm64.dmg` 附件的版本，或下载 [Actions 构建产物](releases.md) 并解压。打开 DMG，把应用拖入 Applications，再从“应用程序”启动。应用仅含 arm64 架构，无需 Rosetta、Homebrew 或另装 SDL。构建时使用本机临时签名，未用 Developer ID 签名或公证。通过网络分发时，Gatekeeper 可能阻止打开。
 
 ## 从源码构建
 
@@ -41,7 +41,7 @@ ctest --preset macos-headless --no-tests=error
 (cd build/macos-headless && ./training_demo)
 ~~~
 
-命令行示例会累加当前目录的 demo.ap1。首次运行应为 9 箭 74 环，均环 8.22。Windows 和 macOS 的 CTest 共用 ScoreParity 用例，覆盖 M 到 X 的全部箭值、尾组和重新加载，预期 14 箭 75 环、均环 5.36、10 含 X 共 3 箭、X 共 2 箭。Desktop parity 工作流可在拉取请求或手动触发后分别检查两个平台。
+命令行示例会累加当前目录的 demo.ap1。首次运行应为 9 箭 74 环，均环 8.22。Windows 和 macOS 的 CTest 共用 ScoreParity 用例，覆盖 M 到 X 的全部箭值、尾组和重新加载，预期 14 箭 75 环、均环 5.36、10 含 X 共 3 箭、X 共 2 箭。Desktop parity 工作流可在推送 main、拉取请求或手动触发后分别检查两个平台。
 
 桌面预设另测字形和 SDL 隐藏窗口，CTest 默认使用 dummy 驱动。在已登录的图形会话下可运行下列命令检查真实 Cocoa 输出尺寸。测试将合成数据截图写入当前目录，不访问个人训练目录。
 
